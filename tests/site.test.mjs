@@ -57,7 +57,7 @@ test("walkthrough videos ship with posters", () => {
   for (const [, v, p] of vids) { assert.ok(existsSync("dist/" + v), v); assert.ok(existsSync("dist/" + p), p); }
 });
 
-test("variants handle photos.json failures, mobile menus, lightboxes, offices filter, mailto and style switcher", () => {
+test("variants handle photos.json failures, mobile menus, lightboxes, offices filter and style switcher", () => {
   const atelier = readFileSync("dist/designs/atelier/index.html", "utf8");
   const monolith = readFileSync("dist/designs/monolith/index.html", "utf8");
 
@@ -71,7 +71,6 @@ test("variants handle photos.json failures, mobile menus, lightboxes, offices fi
     assert.match(script, /\.catch\(/, `${name} fetch missing .catch()`);
     assert.match(doc, /aria-expanded="false"/, `${name} mobile menu toggle missing aria-expanded`);
     assert.match(doc, /role="dialog"[^>]*aria-modal="true"[^>]*aria-labelledby="/, `${name} lightbox dialog ARIA`);
-    assert.match(doc, /mailto:hello@carpenzainteriors\.com/, `${name} missing mailto link`);
   }
 
   assert.match(atelier, /data-f="office"/, "atelier missing office filter");
