@@ -30,7 +30,7 @@
       <img class="nav__mono" src="assets/mark.png" alt="" width="44" height="40">
       <span class="nav__name">CARPENZA <em>Interiors</em></span>
     </a>
-    <nav class="nav__links" id="navLinks">
+    <nav class="nav__links" id="navLinks" aria-label="Primary">
       <a href="#services">Services</a>
       <a href="#work">Work</a>
       <a href="#walkthroughs">Walkthroughs</a>
@@ -38,7 +38,7 @@
       <a href="#contact">Contact</a>
       <a href="tel:+918722304278" class="btn btn--ghost nav__call">87223 04278</a>
     </nav>
-    <button class="nav__toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
+    <button class="nav__toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
       <span></span><span></span>
     </button>
   </header>
@@ -179,16 +179,17 @@
           <h2 class="section-title reveal">Our <em>work.</em></h2>
         </div>
         <div class="filters reveal" id="filters" role="tablist" aria-label="Filter projects">
-          <button class="is-active" data-filter="all">All</button>
-          <button data-filter="kitchen">Kitchens</button>
-          <button data-filter="wardrobe">Wardrobes</button>
-          <button data-filter="living">Living &amp; TV</button>
-          <button data-filter="ceiling">Ceilings</button>
-          <button data-filter="bedroom">Bedrooms &amp; Study</button>
-          <button data-filter="office">Offices</button>
+          <button type="button" role="tab" aria-selected="true" class="is-active" data-filter="all">All</button>
+          <button type="button" role="tab" aria-selected="false" data-filter="kitchen">Kitchens</button>
+          <button type="button" role="tab" aria-selected="false" data-filter="wardrobe">Wardrobes</button>
+          <button type="button" role="tab" aria-selected="false" data-filter="living">Living &amp; TV</button>
+          <button type="button" role="tab" aria-selected="false" data-filter="ceiling">Ceilings</button>
+          <button type="button" role="tab" aria-selected="false" data-filter="bedroom">Bedrooms &amp; Study</button>
+          <button type="button" role="tab" aria-selected="false" data-filter="office">Offices</button>
         </div>
       </header>
 
+      <div class="grid__status" id="gridStatus" role="status" aria-live="polite">Loading projects...</div>
       <div class="grid" id="grid"></div>
       <div class="work__more"><button class="btn btn--ghost" id="moreBtn" hidden>Show all projects</button></div>
     </section>
@@ -248,6 +249,7 @@
         <ul class="contact__list">
           <li class="reveal"><span>Phone</span><a href="tel:+918722304278">87223 04278</a></li>
           <li class="reveal"><span>Phone</span><a href="tel:+918722932746">87229 32746</a></li>
+          <li class="reveal"><span>Email</span><a href="mailto:hello@carpenzainteriors.com?subject=Project%20enquiry">hello@carpenzainteriors.com</a></li>
           <li class="reveal"><span>WhatsApp</span><a href="https://wa.me/918722304278" target="_blank" rel="noopener">Chat on WhatsApp</a></li>
         </ul>
       </div>
@@ -293,6 +295,7 @@
     <p class="footer__links">
       <a href="tel:+918722304278">87223 04278</a>
       <a href="tel:+918722932746">87229 32746</a>
+      <a href="mailto:hello@carpenzainteriors.com?subject=Project%20enquiry">hello@carpenzainteriors.com</a>
     </p>
     <p class="footer__copy">© <span id="year"></span> Carpenza Interiors. All rights reserved.</p>
   </footer>
@@ -301,14 +304,14 @@
     <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 7L3 29l6.4-2c2 1.1 4.3 1.7 6.6 1.7 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.4c-2.1 0-4.1-.6-5.9-1.7l-.4-.3-3.8 1.2 1.2-3.7-.3-.4c-1.2-1.8-1.9-3.9-1.9-6 0-6 4.9-10.7 11-10.7s11 4.8 11 10.7-4.9 10.9-10.9 10.9zm6-8c-.3-.2-1.9-1-2.2-1.1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.7s1.2 3.2 1.4 3.4c.2.2 2.4 3.6 5.8 5 .8.3 1.4.5 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>
   </a>
 
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Project image" hidden>
-    <button class="lightbox__close" id="lbClose" aria-label="Close">×</button>
-    <button class="lightbox__nav lightbox__prev" id="lbPrev" aria-label="Previous">‹</button>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lbCap" hidden>
+    <button type="button" class="lightbox__close" id="lbClose" aria-label="Close">×</button>
+    <button type="button" class="lightbox__nav lightbox__prev" id="lbPrev" aria-label="Previous">‹</button>
     <figure>
       <img id="lbImg" alt="">
       <figcaption id="lbCap"></figcaption>
     </figure>
-    <button class="lightbox__nav lightbox__next" id="lbNext" aria-label="Next">›</button>
+    <button type="button" class="lightbox__nav lightbox__next" id="lbNext" aria-label="Next">›</button>
   </div>
 
   <script src="script.js"></script>

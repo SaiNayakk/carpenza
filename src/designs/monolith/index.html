@@ -18,25 +18,45 @@
     --pad: clamp(16px, 3vw, 40px); --gap: clamp(12px, 1.6vw, 24px); --ease: cubic-bezier(.2, .7, .2, 1);
   }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
   img, video { display: block; max-width: 100%; }
   a { color: inherit; text-decoration: none; }
   button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; text-align: left; }
+  button, a, [role="button"] { touch-action: manipulation; }
   .mono { font: 400 12px/1.4 var(--mono); letter-spacing: .02em; text-transform: uppercase; }
   .wrap { padding: 0 var(--pad); }
   .g12 { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); }
 
   /* top bar */
   .bar { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--rule); }
-  .bar .g12 { align-items: center; height: 56px; }
+  .bar .g12 { align-items: center; min-height: 56px; }
   .bar__brand { grid-column: span 3; display: flex; align-items: center; gap: 10px; font: 700 15px/1 var(--sans); letter-spacing: .06em; }
   .bar__brand img { height: 24px; width: auto; }
   .bar__what { grid-column: span 3; color: var(--muted); }
   .bar nav { grid-column: span 4; display: flex; gap: 20px; }
   .bar nav a, .bar__call { transition: color .2s; }
-  @media (hover: hover) { .bar nav a:hover, .bar__call:hover { color: var(--accent); } }
-  .bar__call { grid-column: span 2; justify-self: end; white-space: nowrap; }
+  @media (hover: hover) and (pointer: fine) { .bar nav a:hover, .bar__call:hover { color: var(--accent); } }
+  .bar__actions { grid-column: span 2; justify-self: end; display: flex; align-items: center; gap: 10px; }
+  .bar__call { white-space: nowrap; }
+  .bar__toggle { display: none; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 10px; border: 1px solid var(--rule); }
+
+  /* mobile drawer */
+  .mnav { position: fixed; inset: 0; z-index: 60; background: rgba(17,17,16,.45); display: flex; justify-content: flex-end; }
+  .mnav[hidden] { display: none; }
+  .mnav__panel {
+    width: min(360px, 88vw); height: 100dvh; background: var(--bg); border-left: 1px solid var(--rule);
+    padding: 16px var(--pad) 28px; display: flex; flex-direction: column; justify-content: space-between;
+    overflow-y: auto; overscroll-behavior: contain;
+  }
+  .mnav__head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
+  .mnav__close { min-width: 44px; min-height: 44px; padding: 0 10px; border: 1px solid var(--rule); text-align: center; }
+  .mnav__links { list-style: none; margin: 24px 0; padding: 0; border-top: 1px solid var(--rule); }
+  .mnav__links a { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--rule); font: 700 28px/1 var(--cond); text-transform: uppercase; }
+  .mnav__foot { border-top: 1px solid var(--rule); padding-top: 16px; display: grid; gap: 10px; }
+  .mnav__foot a { overflow-wrap: anywhere; }
+  .mnav__styles { display: flex; flex-wrap: wrap; gap: 8px 12px; color: var(--muted); padding-top: 6px; }
+  .mnav__styles a { color: var(--ink); border-bottom: 1px solid var(--rule); }
 
   /* hero */
   .hero h1 { display: inline-block; width: 100%; margin: 0; padding: clamp(16px, 3vw, 32px) 0 0; font: 800 clamp(64px, 27.5vw, 520px)/.8 var(--cond); letter-spacing: -.01em; text-transform: uppercase; white-space: nowrap; overflow: hidden; }
@@ -58,7 +78,7 @@
   .sec { padding: clamp(56px, 8vw, 110px) 0; border-bottom: 1px solid var(--rule); }
   .sec__head { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); margin-bottom: clamp(24px, 4vw, 48px); align-items: end; }
   .sec__head .mono { grid-column: span 3; }
-  .sec__head h2 { grid-column: span 9; margin: 0; font: 700 clamp(40px, 7vw, 120px)/.86 var(--cond); text-transform: uppercase; letter-spacing: -.01em; }
+  .sec__head h2 { grid-column: span 9; margin: 0; min-width: 0; font: 700 clamp(40px, 7vw, 120px)/.86 var(--cond); text-transform: uppercase; letter-spacing: -.01em; overflow-wrap: break-word; }
 
   /* featured strip */
   .strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(280px, 30%); gap: var(--gap); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 14px; scrollbar-width: thin; }
@@ -73,6 +93,8 @@
   .tabs button.is-on { background: var(--ink); color: var(--bg); }
   .tabs button.is-on sup { color: var(--bg-2); }
   .rows { border-top: 1px solid var(--rule); }
+  .rows__status { border: 1px solid var(--rule); background: var(--bg-2); padding: 18px 20px; margin-bottom: var(--gap); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .rows__status[hidden] { display: none; }
   .row { display: grid; grid-template-columns: 60px 1fr 220px 120px; gap: var(--gap); align-items: center; width: 100%; padding: 14px 0; border-bottom: 1px solid var(--rule); transition: background .15s, padding .25s var(--ease); }
   .row.is-hidden { display: none; }
   .row__t { font: 600 clamp(18px, 1.9vw, 28px)/1.1 var(--cond); text-transform: uppercase; }
@@ -107,23 +129,31 @@
   .contact { background: var(--ink); color: var(--bg); padding: clamp(56px, 8vw, 110px) var(--pad) 0; }
   .contact .sec__head h2 { color: var(--bg); }
   .contact a.big { display: grid; grid-template-columns: 3fr 9fr; gap: var(--gap); align-items: baseline; padding: 16px 0; border-top: 1px solid #3a3936; transition: color .2s; }
+  .contact a.big span { overflow-wrap: anywhere; }
   .contact a.big strong { font: 800 clamp(40px, 8vw, 132px)/.9 var(--cond); letter-spacing: -.01em; }
-  @media (hover: hover) { .contact a.big:hover { color: var(--accent); } }
+  @media (hover: hover) and (pointer: fine) { .contact a.big:hover { color: var(--accent); } }
   .foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: 40px 0; border-top: 1px solid #3a3936; color: #9a978f; }
   .foot img { height: 48px; width: auto; }
+  .foot__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; }
+  .foot__styles { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .foot__styles a { color: var(--bg); border-bottom: 1px solid #5f5c57; }
+  @media (hover: hover) and (pointer: fine) { .foot__styles a:hover { color: var(--accent); border-color: var(--accent); } }
 
   /* lightbox */
   .lb { position: fixed; inset: 0; z-index: 30; background: var(--bg); display: grid; grid-template-rows: auto 1fr; }
   .lb[hidden] { display: none; }
-  .lb__bar { display: grid; grid-template-columns: 1fr auto auto auto; gap: 20px; align-items: center; padding: 0 var(--pad); height: 56px; border-bottom: 1px solid var(--rule); }
-  .lb img { max-height: calc(100vh - 90px); max-width: 100%; margin: auto; object-fit: contain; padding: 16px; }
+  .lb__bar { display: grid; grid-template-columns: 1fr auto auto auto; gap: 12px; align-items: center; padding: 6px var(--pad); min-height: 56px; border-bottom: 1px solid var(--rule); }
+  .lb__bar span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lb__bar button { min-width: 44px; min-height: 44px; padding: 0 6px; text-align: center; }
+  .lb img { max-height: calc(100dvh - 90px); max-width: 100%; margin: auto; object-fit: contain; padding: 16px; }
 
   .rv { opacity: 0; transform: translateY(16px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
   .rv.is-in { opacity: 1; transform: none; }
 
   @media (max-width: 960px) {
     .bar__what, .bar nav { display: none; }
-    .bar__brand { grid-column: span 8; } .bar__call { grid-column: span 4; }
+    .bar .g12 { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .bar__toggle { display: inline-flex; }
     .hero__text, .hero__imgs { grid-column: 1 / -1; }
     .sec__head .mono, .sec__head h2 { grid-column: 1 / -1; }
     .row { grid-template-columns: 56px 1fr 28px; padding: 10px 0; }
@@ -144,7 +174,14 @@
     .cells, .proc { grid-template-columns: 1fr; }
     .cell { min-height: 0; }
   }
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } .rv { opacity: 1; transform: none; } }
+  @media (max-width: 380px) {
+    .bar__call { font-size: 11px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+    html { scroll-behavior: auto; }
+    .rv { opacity: 1; transform: none; }
+  }
 </style>
 </head>
 <body>
@@ -153,9 +190,34 @@
     <a class="bar__brand" href="#top"><img src="../../assets/mark.png" alt="" width="44" height="40">CARPENZA</a>
     <span class="bar__what mono">Interiors &amp; carpentry</span>
     <nav class="mono"><a href="#work">Work</a><a href="#index">Index</a><a href="#services">Services</a><a href="#contact">Contact</a></nav>
-    <a class="bar__call mono" href="tel:+918722304278">+91 87223 04278</a>
+    <div class="bar__actions">
+      <a class="bar__call mono" href="tel:+918722304278">+91 87223 04278</a>
+      <button class="bar__toggle mono" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mnav">Menu</button>
+    </div>
   </div>
 </header>
+<div class="mnav" id="mnav" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+  <div class="mnav__panel">
+    <div>
+      <div class="mnav__head">
+        <span class="mono">Navigation</span>
+        <button class="mnav__close mono" id="mnavClose" type="button" aria-label="Close menu">Close</button>
+      </div>
+      <ul class="mnav__links">
+        <li><a href="#work"><span>Work</span><span class="mono">01</span></a></li>
+        <li><a href="#index"><span>Index</span><span class="mono">02</span></a></li>
+        <li><a href="#services"><span>Services</span><span class="mono">03</span></a></li>
+        <li><a href="#films"><span>Films</span><span class="mono">04</span></a></li>
+        <li><a href="#contact"><span>Contact</span><span class="mono">05</span></a></li>
+      </ul>
+    </div>
+    <div class="mnav__foot mono">
+      <a href="tel:+918722304278">+91 87223 04278</a>
+      <a href="mailto:hello@carpenzainteriors.com?subject=Project%20enquiry">hello@carpenzainteriors.com</a>
+      <div class="mnav__styles"><span>Style:</span><a href="../../">Noir</a><a href="../atelier/">Atelier</a><span aria-current="page">Monolith</span></div>
+    </div>
+  </div>
+</div>
 
 <main id="top" class="wrap">
   <section class="hero">
@@ -191,9 +253,10 @@
 
   <section class="sec" id="index">
     <div class="sec__head"><span class="mono">(02) Index</span><h2 class="rv">All projects <span id="count"></span></h2></div>
-    <div class="tabs mono" id="tabs"></div>
+    <div class="tabs mono" id="tabs" role="tablist" aria-label="Filter projects"></div>
+    <div class="rows__status mono" id="rowsStatus" role="status" aria-live="polite">Loading project index...</div>
     <div class="rows" id="rows"></div>
-    <button class="btn more" id="more" hidden>Show all</button>
+    <button type="button" class="btn more" id="more" hidden>Show all</button>
   </section>
 
   <section class="sec" id="services">
@@ -233,20 +296,51 @@
   <a class="big" href="tel:+918722304278"><span class="mono">Call</span><strong>87223 04278</strong></a>
   <a class="big" href="tel:+918722932746"><span class="mono">Call</span><strong>87229 32746</strong></a>
   <a class="big" href="https://wa.me/918722304278?text=Hi%20Carpenza%20Interiors%2C%20I%27d%20like%20a%20quote." target="_blank" rel="noopener"><span class="mono">Message</span><strong>WhatsApp</strong></a>
-  <div class="foot mono"><img src="../../assets/lockup.png" alt="Carpenza Interiors" width="1746" height="436"><span>© <span id="y"></span> Carpenza Interiors</span></div>
+  <a class="big" href="mailto:hello@carpenzainteriors.com?subject=Project%20enquiry"><span class="mono">Email · hello@carpenzainteriors.com</span><strong>Email</strong></a>
+  <div class="foot mono">
+    <img src="../../assets/lockup.png" alt="Carpenza Interiors" width="1746" height="436">
+    <div class="foot__meta">
+      <nav class="foot__styles" aria-label="Design styles"><span>Style:</span> <a href="../../">Noir</a> / <a href="../atelier/">Atelier</a> / <span aria-current="page">Monolith</span></nav>
+      <span>© <span id="y"></span> Carpenza Interiors</span>
+    </div>
+  </div>
 </section>
 
-<div class="peek" id="peek"><img alt=""></div>
-<div class="lb" id="lb" hidden role="dialog" aria-modal="true">
-  <div class="lb__bar mono"><span id="lbc"></span><button id="lbp">Prev</button><button id="lbn">Next</button><button id="lbx">Close</button></div>
+<div class="peek" id="peek" aria-hidden="true"><img alt=""></div>
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-labelledby="lbc">
+  <div class="lb__bar mono"><span id="lbc"></span><button type="button" id="lbp">Prev</button><button type="button" id="lbn">Next</button><button type="button" id="lbx">Close</button></div>
   <img id="lbi" alt="">
 </div>
 
 <script>
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const A = "../../assets/";
-const CATS = { kitchen: "Kitchen", wardrobe: "Wardrobe", living: "Living & TV", ceiling: "Ceiling", bedroom: "Bedroom & study", office: "Office" };
+const CATS = { kitchen: "Kitchen", wardrobe: "Wardrobe", living: "Living & TV", ceiling: "Ceiling", bedroom: "Bedroom & study", office: "Offices" };
 $("#y").textContent = new Date().getFullYear();
+
+const trapFocus = (e, els) => {
+  const list = els.filter(el => el && !el.disabled && el.offsetParent !== null);
+  if (!list.length) return;
+  const first = list[0], last = list[list.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+};
+
+const navToggle = $("#navToggle"), mnav = $("#mnav"), mnavClose = $("#mnavClose");
+const isMobileNav = () => matchMedia("(max-width: 960px)").matches;
+const setMenu = (open, restoreFocus = false) => {
+  navToggle.setAttribute("aria-expanded", String(open));
+  navToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  mnav.hidden = !open;
+  document.body.style.overflow = open ? "hidden" : "";
+  if (open) mnavClose.focus();
+  else if (restoreFocus) navToggle.focus();
+};
+navToggle.onclick = () => setMenu(mnav.hidden);
+mnavClose.onclick = () => setMenu(false, true);
+$$("#mnav a").forEach(a => a.onclick = () => setMenu(false));
+mnav.onclick = e => { if (e.target === mnav) setMenu(false, true); };
+addEventListener("resize", () => { if (!mnav.hidden && !isMobileNav()) setMenu(false); });
 
 // the wordmark fills the grid edge to edge at any width
 const h1 = $(".hero h1");
@@ -262,24 +356,76 @@ $$("video").forEach(v => vio.observe(v));
 let photos = [], f = "all", all = false;
 const src = (p, s) => `${A}work/${p.slug}-${s}.webp`;
 const pad = n => String(n).padStart(3, "0");
-const apply = () => {
-  let n = 0;
-  $$(".row").forEach(r => { const m = f === "all" || r.dataset.c === f; r.classList.toggle("is-hidden", !(m && (f !== "all" || all || n++ < 12))); });
-  $("#more").hidden = f !== "all" || all;
+const rowsStatus = $("#rowsStatus");
+const showStatus = (message, withRetry = false) => {
+  rowsStatus.textContent = message;
+  if (withRetry) {
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "btn";
+    retry.textContent = "Retry";
+    retry.onclick = loadPhotos;
+    rowsStatus.appendChild(retry);
+  }
+  rowsStatus.hidden = false;
 };
-fetch(A + "work/photos.json").then(r => r.json()).then(list => {
-  photos = list;
-  $("#count").textContent = `(${pad(list.length)})`;
+const renderTabs = (list = []) => {
   const counts = list.reduce((m, p) => (m[p.cat] = (m[p.cat] || 0) + 1, m), {});
-  $("#tabs").innerHTML = `<button class="is-on" data-f="all">All<sup>${list.length}</sup></button>` +
-    Object.entries(CATS).map(([k, v]) => `<button data-f="${k}">${v}<sup>${counts[k] || 0}</sup></button>`).join("");
-  $("#rows").innerHTML = list.map((p, i) => `<button class="row" data-c="${p.cat}" data-i="${i}">
+  const totalSup = list.length ? `<sup>${list.length}</sup>` : "";
+  $("#tabs").innerHTML = `<button type="button" role="tab" aria-selected="${f === "all"}" class="${f === "all" ? "is-on" : ""}" data-f="all">All${totalSup}</button>` +
+    Object.entries(CATS).map(([k, v]) => `<button type="button" role="tab" aria-selected="${f === k}" class="${f === k ? "is-on" : ""}" data-f="${k}">${v}${list.length ? `<sup>${counts[k] || 0}</sup>` : ""}</button>`).join("");
+  $$("#tabs button").forEach(b => b.onclick = () => {
+    f = b.dataset.f;
+    $$("#tabs button").forEach(x => {
+      const active = x === b;
+      x.classList.toggle("is-on", active);
+      x.setAttribute("aria-selected", String(active));
+    });
+    apply();
+  });
+};
+const apply = () => {
+  let n = 0, matches = 0;
+  $$(".row").forEach(r => {
+    const m = f === "all" || r.dataset.c === f;
+    if (m) matches++;
+    r.classList.toggle("is-hidden", !(m && (f !== "all" || all || n++ < 12)));
+  });
+  $("#more").hidden = !photos.length || f !== "all" || all;
+  if (photos.length && !matches) showStatus("No projects in this category.");
+  else if (photos.length) rowsStatus.hidden = true;
+};
+function loadPhotos() {
+  showStatus("Loading project index...");
+  $("#rows").innerHTML = "";
+  $("#more").hidden = true;
+  renderTabs([]);
+  fetch(A + "work/photos.json")
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(list => {
+      if (!Array.isArray(list) || !list.length) {
+        photos = [];
+        $("#count").textContent = "(000)";
+        renderTabs([]);
+        showStatus("No projects to display right now.");
+        return;
+      }
+      photos = list;
+      $("#count").textContent = `(${pad(list.length)})`;
+      renderTabs(list);
+      $("#rows").innerHTML = list.map((p, i) => `<button type="button" class="row" data-c="${p.cat}" data-i="${i}">
     <span class="row__n mono">${pad(i + 1)}</span><img class="row__thumb" src="${src(p, "s")}" alt="" loading="lazy">
-    <span class="row__t">${p.title}</span><span class="row__cat mono">${CATS[p.cat]}</span><span class="row__go mono">View</span></button>`).join("");
-  $("#more").textContent = `Show all ${list.length}`;
-  $$("#tabs button").forEach(b => b.onclick = () => { $$("#tabs button").forEach(x => x.classList.toggle("is-on", x === b)); f = b.dataset.f; apply(); });
-  apply();
-});
+    <span class="row__t">${p.title}</span><span class="row__cat mono">${CATS[p.cat] || p.cat}</span><span class="row__go mono">View</span></button>`).join("");
+      $("#more").textContent = `Show all ${list.length}`;
+      apply();
+    })
+    .catch(() => {
+      photos = [];
+      $("#count").textContent = "";
+      showStatus("Unable to load project index. Call +91 87223 04278 or retry.", true);
+    });
+}
+loadPhotos();
 $("#more").onclick = () => { all = true; apply(); };
 
 // hover preview follows the pointer on devices with a mouse
@@ -287,7 +433,7 @@ const peek = $("#peek");
 if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
   $("#rows").addEventListener("mousemove", e => {
     const r = e.target.closest(".row");
-    if (!r) return peek.classList.remove("is-on");
+    if (!r || !photos[+r.dataset.i]) return peek.classList.remove("is-on");
     const p = photos[+r.dataset.i], im = peek.firstElementChild;
     if (im.dataset.slug !== p.slug) { im.src = src(p, "s"); im.dataset.slug = p.slug; }
     peek.style.left = e.clientX + "px"; peek.style.top = e.clientY + "px";
@@ -296,14 +442,46 @@ if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
   $("#rows").addEventListener("mouseleave", () => peek.classList.remove("is-on"));
 }
 
-let cur = 0;
-const open = i => { cur = i; const p = photos[i]; $("#lbi").src = src(p, "l"); $("#lbi").alt = p.title; $("#lbc").textContent = `${pad(i + 1)} / ${p.title}`; $("#lb").hidden = false; peek.classList.remove("is-on"); };
+let cur = 0, lbOpener = null;
+const open = i => {
+  const wasHidden = $("#lb").hidden;
+  if (wasHidden) lbOpener = document.activeElement;
+  cur = i;
+  const p = photos[i];
+  if (!p) return;
+  $("#lbi").src = src(p, "l");
+  $("#lbi").alt = p.title;
+  $("#lbc").textContent = `${pad(i + 1)} / ${p.title}`;
+  $("#lb").hidden = false;
+  document.body.style.overflow = "hidden";
+  peek.classList.remove("is-on");
+  if (wasHidden) $("#lbx").focus();
+};
+const closeLb = () => {
+  $("#lb").hidden = true;
+  document.body.style.overflow = mnav.hidden ? "" : "hidden";
+  if (lbOpener && typeof lbOpener.focus === "function") lbOpener.focus();
+  lbOpener = null;
+};
 const vis = () => $$(".row:not(.is-hidden)").map(r => +r.dataset.i);
-const step = d => { const v = vis(); open(v[(v.indexOf(cur) + d + v.length) % v.length]); };
+const step = d => { const v = vis(); if (v.length) open(v[(v.indexOf(cur) + d + v.length) % v.length]); };
 $("#rows").onclick = e => { const r = e.target.closest(".row"); if (r) open(+r.dataset.i); };
-$("#lbx").onclick = () => $("#lb").hidden = true;
+$("#lbx").onclick = closeLb;
 $("#lbp").onclick = () => step(-1); $("#lbn").onclick = () => step(1);
-addEventListener("keydown", e => { if ($("#lb").hidden) return; if (e.key === "Escape") $("#lb").hidden = true; if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); });
+$("#lb").onclick = e => { if (e.target === $("#lb")) closeLb(); };
+addEventListener("keydown", e => {
+  if (!$("#lb").hidden) {
+    if (e.key === "Escape") { closeLb(); return; }
+    if (e.key === "ArrowLeft") { step(-1); return; }
+    if (e.key === "ArrowRight") { step(1); return; }
+    if (e.key === "Tab") trapFocus(e, [$("#lbp"), $("#lbn"), $("#lbx")]);
+    return;
+  }
+  if (!mnav.hidden) {
+    if (e.key === "Escape") { setMenu(false, true); return; }
+    if (e.key === "Tab") trapFocus(e, [mnavClose, ...$$("#mnav a")]);
+  }
+});
 </script>
 </body>
 </html>

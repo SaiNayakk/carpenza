@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { build } from "../scripts/build.mjs";
 
@@ -54,4 +55,28 @@ test("walkthrough videos ship with posters", () => {
   const vids = [...html.matchAll(/<video src="([^"]+)" poster="([^"]+)"/g)];
   assert.equal(vids.length, 3);
   for (const [, v, p] of vids) { assert.ok(existsSync("dist/" + v), v); assert.ok(existsSync("dist/" + p), p); }
+});
+
+test("variants handle photos.json failures, mobile menus, lightboxes, offices filter, mailto and style switcher", () => {
+  const atelier = readFileSync("dist/designs/atelier/index.html", "utf8");
+  const monolith = readFileSync("dist/designs/monolith/index.html", "utf8");
+
+  for (const [name, doc, script] of [
+    ["noir", html, js],
+    ["atelier", atelier, atelier.match(/<script>([\s\S]*?)<\/script>/)?.[1] || ""],
+    ["monolith", monolith, monolith.match(/<script>([\s\S]*?)<\/script>/)?.[1] || ""],
+  ]) {
+    assert.ok(script.length > 0, `${name} script missing`);
+    execFileSync(process.execPath, ["--check"], { input: script, stdio: ["pipe", "pipe", "pipe"] });
+    assert.match(script, /\.catch\(/, `${name} fetch missing .catch()`);
+    assert.match(doc, /aria-expanded="false"/, `${name} mobile menu toggle missing aria-expanded`);
+    assert.match(doc, /role="dialog"[^>]*aria-modal="true"[^>]*aria-labelledby="/, `${name} lightbox dialog ARIA`);
+    assert.match(doc, /mailto:hello@carpenzainteriors\.com/, `${name} missing mailto link`);
+  }
+
+  assert.match(atelier, /data-f="office"/, "atelier missing office filter");
+  assert.match(monolith, /office:\s*"Offices?"/, "monolith missing office category");
+  assert.match(monolith, /id="peek"[^>]*aria-hidden="true"/, "monolith peek missing aria-hidden");
+  assert.match(atelier, /href="\.\.\/monolith\/"/, "atelier missing link to monolith");
+  assert.match(monolith, /href="\.\.\/atelier\/"/, "monolith missing link to atelier");
 });
