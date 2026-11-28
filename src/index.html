@@ -54,6 +54,8 @@
       </div>
       <div class="hero__veil"></div>
 
+      <div class="hero__wordmark" aria-hidden="true">Carpenza</div>
+
       <div class="hero__content">
         <p class="eyebrow reveal">Carpentry · Interiors · Execution</p>
         <h1 class="hero__title">
@@ -202,15 +204,24 @@
       </header>
       <div class="walk__row">
         <figure class="walk__clip reveal">
-          <video src="assets/video/walkthrough-kitchen.mp4" poster="assets/video/walkthrough-kitchen.webp" muted loop playsinline preload="none" aria-label="Walkthrough of a finished kitchen"></video>
+          <div class="walk__video-wrap">
+            <video src="assets/video/walkthrough-kitchen.mp4" poster="assets/video/walkthrough-kitchen.webp" muted loop playsinline preload="none" aria-label="Walkthrough of a finished kitchen"></video>
+            <span class="walk__play" aria-hidden="true"></span>
+          </div>
           <figcaption>Kitchen &amp; dining</figcaption>
         </figure>
         <figure class="walk__clip reveal">
-          <video src="assets/video/walkthrough-bedroom.mp4" poster="assets/video/walkthrough-bedroom.webp" muted loop playsinline preload="none" aria-label="Walkthrough of a finished bedroom"></video>
+          <div class="walk__video-wrap">
+            <video src="assets/video/walkthrough-bedroom.mp4" poster="assets/video/walkthrough-bedroom.webp" muted loop playsinline preload="none" aria-label="Walkthrough of a finished bedroom"></video>
+            <span class="walk__play" aria-hidden="true"></span>
+          </div>
           <figcaption>Bedroom</figcaption>
         </figure>
         <figure class="walk__clip reveal">
-          <video src="assets/video/walkthrough-home.mp4" poster="assets/video/walkthrough-home.webp" muted loop playsinline preload="none" aria-label="Walkthrough of finished bedrooms and wardrobes"></video>
+          <div class="walk__video-wrap">
+            <video src="assets/video/walkthrough-home.mp4" poster="assets/video/walkthrough-home.webp" muted loop playsinline preload="none" aria-label="Walkthrough of finished bedrooms and wardrobes"></video>
+            <span class="walk__play" aria-hidden="true"></span>
+          </div>
           <figcaption>Bedrooms &amp; wardrobes</figcaption>
         </figure>
       </div>
@@ -311,6 +322,8 @@
     </figure>
     <button type="button" class="lightbox__nav lightbox__next" id="lbNext" aria-label="Next">›</button>
   </div>
+
+  <div class="proj-peek" id="projPeek" aria-hidden="true"><img alt=""></div>
 
   <script src="script.js"></script>
 </body>
