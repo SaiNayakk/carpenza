@@ -79,3 +79,27 @@ test("variants handle photos.json failures, mobile menus, lightboxes, offices fi
   assert.match(atelier, /href="\.\.\/monolith\/"/, "atelier missing link to monolith");
   assert.match(monolith, /href="\.\.\/atelier\/"/, "monolith missing link to atelier");
 });
+
+test("edge-filling wordmark, row/card hover+focus preview, and walkthrough play affordance", () => {
+  const css = readFileSync("src/styles.css", "utf8");
+  const atelier = readFileSync("dist/designs/atelier/index.html", "utf8");
+  const monolith = readFileSync("dist/designs/monolith/index.html", "utf8");
+
+  // Wordmark carried from Monolith to Noir and Atelier
+  assert.match(html, /class="hero__wordmark"[^>]*>Carpenza</, "noir hero wordmark missing");
+  assert.match(js, /fitWordmark/, "noir edge-filling wordmark script missing");
+  assert.match(atelier, /class="hero__wordmark[^"]*"[^>]*>Carpenza</, "atelier hero wordmark missing");
+  assert.match(atelier, /fitWordmark/, "atelier edge-filling wordmark script missing");
+
+  // Hover + :focus-within preview hidden on touch
+  assert.match(html, /id="projPeek"[^>]*aria-hidden="true"/, "noir projPeek missing");
+  assert.match(css, /@media \(hover: none\), \(pointer: coarse\) \{ \.proj-peek \{ display: none; \} \}/, "noir projPeek not hidden on touch");
+  assert.match(js, /:focus-within/, "noir projPeek missing :focus-within support");
+  assert.match(monolith, /@media \(hover: none\), \(pointer: coarse\) \{ \.peek \{ display: none; \} \}/, "monolith peek not hidden on touch");
+  assert.match(monolith, /:focus-within/, "monolith missing :focus-within support");
+
+  // Play-icon affordance on all 3 walkthrough videos across variants
+  assert.equal((html.match(/class="walk__play"/g) || []).length, 3, "noir walkthrough play icons");
+  assert.equal((atelier.match(/class="film__play"/g) || []).length, 3, "atelier walkthrough play icons");
+  assert.equal((monolith.match(/class="film__play"/g) || []).length, 3, "monolith walkthrough play icons");
+});
