@@ -152,7 +152,14 @@ body::after {
 .nav__toggle[aria-expanded="true"] span:last-child { top: 22px; transform: rotate(-45deg); }
 
 /* ---------- Hero ---------- */
-.hero { position: relative; min-height: 100svh; display: flex; align-items: center; padding: 120px var(--pad) 120px; overflow: hidden; }
+.hero { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: clamp(18px, 3vw, 34px); padding: 110px var(--pad) 110px; overflow: hidden; }
+.hero__wordmark {
+  position: relative; z-index: 1; display: block; width: 100%; margin: 0;
+  font: 300 clamp(44px, 16vw, 280px)/.82 var(--serif);
+  letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; overflow: hidden;
+  color: var(--gold-2); opacity: .92;
+  text-shadow: 0 2px 32px rgba(11, 10, 9, .75);
+}
 .hero__slides, .hero__slide, .hero__veil { position: absolute; inset: 0; }
 .hero__slide {
   background: var(--img) center/cover no-repeat;
@@ -275,10 +282,12 @@ body.is-ready .hero__title .line > span { transform: none; }
   background: linear-gradient(0deg, rgba(11,10,9,.92), transparent);
   transform: translateY(30%); opacity: 0; transition: transform .6s var(--ease), opacity .6s var(--ease);
 }
-.card:focus-visible .card__cap { transform: none; opacity: 1; }
+.card:focus-visible .card__cap,
+.card:focus-within .card__cap { transform: none; opacity: 1; }
 .card__cap small { font: 500 10px/1 var(--sans); letter-spacing: .3em; text-transform: uppercase; color: var(--gold); }
 .card__cap h4 { font: 400 26px/1.15 var(--serif); margin: 8px 0 0; }
-.card:focus-visible { outline: 1px solid var(--gold); outline-offset: 3px; }
+.card:focus-visible,
+.card:focus-within { outline: 1px solid var(--gold); outline-offset: 3px; }
 .work__more { display: flex; justify-content: center; margin-top: 36px; }
 .work__more .btn[hidden] { display: none; }
 
@@ -286,8 +295,42 @@ body.is-ready .hero__title .line > span { transform: none; }
 .walk { background: var(--bg-2); }
 .walk__row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
 .walk__clip { margin: 0; display: grid; gap: 14px; }
-.walk__clip video { width: 100%; aspect-ratio: 9/16; object-fit: cover; background: var(--bg-3); border: 1px solid var(--line); }
+.walk__video-wrap { position: relative; cursor: pointer; }
+.walk__clip video { width: 100%; aspect-ratio: 9/16; object-fit: cover; background: var(--bg-3); border: 1px solid var(--line); display: block; }
 .walk__clip figcaption { font: 500 10px/1 var(--sans); letter-spacing: .3em; text-transform: uppercase; color: var(--gold); }
+
+/* play affordance: visible until video plays, fades out when playing */
+.walk__play {
+  position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none;
+  transition: opacity .4s;
+}
+.walk__play::before {
+  content: '';
+  width: 52px; height: 52px; border-radius: 50%;
+  background: rgba(201,169,110,.18); border: 1.5px solid var(--gold);
+  display: grid; place-items: center;
+}
+.walk__play::after {
+  content: '';
+  position: absolute;
+  width: 0; height: 0;
+  border-style: solid;
+  border-width: 9px 0 9px 18px;
+  border-color: transparent transparent transparent var(--gold-2);
+  margin-left: 3px;
+}
+/* hide icon once the video is actually playing (JS adds .is-playing) */
+.walk__video-wrap.is-playing .walk__play { opacity: 0; }
+
+/* ---------- Cursor-following image preview (Noir project cards) ---------- */
+.proj-peek {
+  position: fixed; z-index: 160; width: 200px; pointer-events: none;
+  opacity: 0; transform: translate(-50%, calc(-100% - 16px)) scale(.96);
+  transition: opacity .2s var(--ease), transform .2s var(--ease);
+}
+.proj-peek.is-on { opacity: 1; transform: translate(-50%, calc(-100% - 16px)) scale(1); }
+.proj-peek img { width: 100%; height: auto; display: block; border: 1px solid var(--line); }
+@media (hover: none), (pointer: coarse) { .proj-peek { display: none; } }
 
 /* ---------- Process ---------- */
 .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border-top: 1px solid var(--line); }

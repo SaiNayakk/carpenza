@@ -66,7 +66,8 @@
   .mnav__styles a { color: var(--muted); border-bottom: 1px solid transparent; }
 
   /* hero */
-  .hero { padding: clamp(48px, 9vw, 120px) var(--pad) 0; }
+  .hero { padding: clamp(28px, 5vw, 64px) var(--pad) 0; }
+  .hero__wordmark { display: block; width: 100%; margin: 0 0 clamp(14px, 2.5vw, 28px); font: 400 clamp(48px, 16vw, 320px)/.84 var(--serif); letter-spacing: -.02em; text-transform: uppercase; white-space: nowrap; overflow: hidden; color: var(--ink); }
   .hero h1 { font: 400 clamp(44px, 10.5vw, 168px)/.92 var(--serif); letter-spacing: -.02em; margin: 0; }
   .hero h1 em { color: var(--accent); }
   .hero__meta { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: clamp(28px, 4vw, 56px) 0; align-items: end; }
@@ -136,7 +137,12 @@
   /* films */
   .films { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
   .films figure { margin: 0; }
-  .films video { width: 100%; aspect-ratio: 9/16; object-fit: cover; background: var(--paper-2); }
+  .film__wrap { position: relative; cursor: pointer; }
+  .films video { width: 100%; aspect-ratio: 9/16; object-fit: cover; background: var(--paper-2); display: block; }
+  .film__play { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; transition: opacity .4s; }
+  .film__play::before { content: ""; width: 52px; height: 52px; border-radius: 50%; background: rgba(243,239,232,.82); border: 1.5px solid var(--accent); display: grid; place-items: center; }
+  .film__play::after { content: ""; position: absolute; width: 0; height: 0; border-style: solid; border-width: 9px 0 9px 18px; border-color: transparent transparent transparent var(--ink); margin-left: 3px; }
+  .film__wrap.is-playing .film__play { opacity: 0; }
   .films figcaption { padding-top: 10px; font-size: 13px; color: var(--muted); }
 
   /* process */
@@ -240,6 +246,7 @@
 
 <main id="top">
   <section class="hero">
+    <div class="hero__wordmark rv" aria-hidden="true">Carpenza</div>
     <p class="label rv">Carpenza Interiors</p>
     <h1 class="rv">Crafted spaces,<br><em>timeless</em> design.</h1>
     <div class="hero__meta">
@@ -319,9 +326,9 @@
   <section class="section services" id="films">
     <div class="head"><p class="label">Films</p><h2 class="rv">Walk through.</h2></div>
     <div class="films">
-      <figure class="rv"><video src="../../assets/video/walkthrough-kitchen.mp4" poster="../../assets/video/walkthrough-kitchen.webp" muted loop playsinline preload="none"></video><figcaption>Kitchen and dining</figcaption></figure>
-      <figure class="rv"><video src="../../assets/video/walkthrough-bedroom.mp4" poster="../../assets/video/walkthrough-bedroom.webp" muted loop playsinline preload="none"></video><figcaption>Bedroom</figcaption></figure>
-      <figure class="rv"><video src="../../assets/video/walkthrough-home.mp4" poster="../../assets/video/walkthrough-home.webp" muted loop playsinline preload="none"></video><figcaption>Bedrooms and wardrobes</figcaption></figure>
+      <figure class="rv"><div class="film__wrap"><video src="../../assets/video/walkthrough-kitchen.mp4" poster="../../assets/video/walkthrough-kitchen.webp" muted loop playsinline preload="none"></video><span class="film__play" aria-hidden="true"></span></div><figcaption>Kitchen and dining</figcaption></figure>
+      <figure class="rv"><div class="film__wrap"><video src="../../assets/video/walkthrough-bedroom.mp4" poster="../../assets/video/walkthrough-bedroom.webp" muted loop playsinline preload="none"></video><span class="film__play" aria-hidden="true"></span></div><figcaption>Bedroom</figcaption></figure>
+      <figure class="rv"><div class="film__wrap"><video src="../../assets/video/walkthrough-home.mp4" poster="../../assets/video/walkthrough-home.webp" muted loop playsinline preload="none"></video><span class="film__play" aria-hidden="true"></span></div><figcaption>Bedrooms and wardrobes</figcaption></figure>
     </div>
   </section>
 
@@ -389,12 +396,39 @@ $$("#mnav a").forEach(a => a.onclick = () => setMenu(false));
 mnav.onclick = e => { if (e.target === mnav) setMenu(false, true); };
 addEventListener("resize", () => { if (!mnav.hidden && !isMobileNav()) setMenu(false); });
 
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const wordmark = $(".hero__wordmark");
+if (wordmark) {
+  wordmark.innerHTML = `<span style="display:inline-block">${wordmark.textContent}</span>`;
+  const fitWordmark = () => {
+    const span = wordmark.firstElementChild;
+    if (!span || wordmark.clientWidth <= 0) return;
+    wordmark.style.fontSize = "100px";
+    if (span.offsetWidth > 0) wordmark.style.fontSize = (100 * wordmark.clientWidth / span.offsetWidth * .99) + "px";
+  };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitWordmark);
+  else fitWordmark();
+  addEventListener("resize", fitWordmark);
+}
+
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
 const watch = () => $$(".rv:not(.is-in), #heroImg").forEach(el => io.observe(el));
 watch();
 
-const vio = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause()), { threshold: .4 });
-$$("video").forEach(v => vio.observe(v));
+const vio = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting && !reducedMotion) e.target.play().catch(() => {});
+  else e.target.pause();
+}), { threshold: .4 });
+$$("video").forEach(v => {
+  const wrap = v.closest(".film__wrap");
+  if (wrap) {
+    v.addEventListener("play", () => wrap.classList.add("is-playing"));
+    v.addEventListener("pause", () => wrap.classList.remove("is-playing"));
+    v.addEventListener("ended", () => wrap.classList.remove("is-playing"));
+    wrap.addEventListener("click", () => { if (v.paused) v.play().catch(() => {}); else v.pause(); });
+  }
+  vio.observe(v);
+});
 
 let photos = [], f = "all", all = false;
 const src = (p, s) => `${A}work/${p.slug}-${s}.webp`;

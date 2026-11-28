@@ -70,6 +70,23 @@ window.addEventListener("resize", () => {
   if (toggle.getAttribute("aria-expanded") === "true" && !isMobileNav()) setMenuOpen(false);
 });
 
+/* ---------- Edge-filling hero wordmark (Monolith style) ---------- */
+const wordmark = $(".hero__wordmark");
+if (wordmark) {
+  wordmark.innerHTML = `<span style="display:inline-block">${wordmark.textContent}</span>`;
+  const fitWordmark = () => {
+    const span = wordmark.firstElementChild;
+    if (!span || wordmark.clientWidth <= 0) return;
+    wordmark.style.fontSize = "100px";
+    if (span.offsetWidth > 0) {
+      wordmark.style.fontSize = (100 * wordmark.clientWidth / span.offsetWidth * 0.99) + "px";
+    }
+  };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitWordmark);
+  else fitWordmark();
+  window.addEventListener("resize", fitWordmark);
+}
+
 /* ---------- Hero slideshow ---------- */
 const slides = $$(".hero__slide");
 const dots = $$("#heroDots button");
@@ -191,6 +208,8 @@ const openLb = i => {
   lbCap.textContent = `${p.title} · ${LABELS[p.cat] || p.cat}`;
   lb.hidden = false;
   document.body.style.overflow = "hidden";
+  const peekEl = $("#projPeek");
+  if (peekEl) peekEl.classList.remove("is-on");
   if (wasHidden) $("#lbClose").focus();
 };
 const closeLb = () => {
@@ -234,12 +253,27 @@ document.addEventListener("keydown", e => {
   }
 });
 
-/* ---------- Walkthrough videos: play only while on screen ---------- */
+/* ---------- Walkthrough videos: play only while on screen + play icon ---------- */
 const vio = new IntersectionObserver(entries => entries.forEach(e => {
-  if (e.isIntersecting) e.target.play().catch(() => {});
-  else e.target.pause();
+  if (e.isIntersecting && !reducedMotion) {
+    e.target.play().catch(() => {});
+  } else {
+    e.target.pause();
+  }
 }), { threshold: 0.4 });
-$$(".walk__clip video").forEach(v => vio.observe(v));
+$$(".walk__clip video").forEach(v => {
+  const wrap = v.closest(".walk__video-wrap");
+  if (wrap) {
+    v.addEventListener("play", () => wrap.classList.add("is-playing"));
+    v.addEventListener("pause", () => wrap.classList.remove("is-playing"));
+    v.addEventListener("ended", () => wrap.classList.remove("is-playing"));
+    wrap.addEventListener("click", () => {
+      if (v.paused) v.play().catch(() => {});
+      else v.pause();
+    });
+  }
+  vio.observe(v);
+});
 
 /* ---------- Parallax band ---------- */
 const bandBg = $(".band__bg");
@@ -268,6 +302,51 @@ if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
     cursor.classList.toggle("is-hover", !!e.target.closest("a, button, .card, .service, video"));
   });
 }
+
+/* ---------- Cursor-following image preview on project cards (Noir) ---------- */
+(function () {
+  const peek = $("#projPeek");
+  if (!peek) return;
+  const isTouch = !matchMedia("(hover: hover) and (pointer: fine)").matches;
+  if (isTouch) { peek.style.display = "none"; return; }
+
+  let curImg = "";
+  const show = (imgSrc, x, y) => {
+    if (imgSrc !== curImg) {
+      curImg = imgSrc;
+      peek.firstElementChild.src = imgSrc;
+    }
+    const clampedX = Math.max(110, Math.min(window.innerWidth - 110, x));
+    const clampedY = Math.max(220, y);
+    peek.style.left = clampedX + "px";
+    peek.style.top  = clampedY + "px";
+    peek.classList.add("is-on");
+  };
+  const hide = () => { peek.classList.remove("is-on"); };
+
+  const gridEl = $("#grid");
+  if (gridEl) {
+    gridEl.addEventListener("mousemove", e => {
+      const card = e.target.closest(".card");
+      if (!card) { hide(); return; }
+      const p = projects[+card.dataset.i];
+      if (!p) { hide(); return; }
+      show(img(p, "s"), e.clientX, e.clientY);
+    });
+    gridEl.addEventListener("mouseleave", hide);
+    gridEl.addEventListener("focusin", e => {
+      const card = e.target.closest(".card");
+      if (!card || !card.matches(":focus-within")) return;
+      const p = projects[+card.dataset.i];
+      if (!p) return;
+      const r = card.getBoundingClientRect();
+      show(img(p, "s"), r.left + r.width / 2, r.top);
+    });
+    gridEl.addEventListener("focusout", e => {
+      if (!gridEl.contains(e.relatedTarget)) hide();
+    });
+  }
+})();
 
 /* ---------- Quote form ---------- */
 const form = $("#quoteForm");
