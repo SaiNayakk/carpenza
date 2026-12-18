@@ -94,8 +94,10 @@ let current = 0, timer;
 const show = i => {
   slides[current].classList.remove("is-active");
   dots[current].classList.remove("is-active");
+  dots[current].setAttribute("aria-selected", "false");
   current = (i + slides.length) % slides.length;
   slides[current].classList.add("is-active");
+  dots[current].setAttribute("aria-selected", "true");
   void dots[current].offsetWidth; // restart progress animation
   dots[current].classList.add("is-active");
 };
@@ -103,7 +105,18 @@ const play = () => {
   clearInterval(timer);
   if (!reducedMotion) timer = setInterval(() => show(current + 1), 6000);
 };
-dots.forEach((d, i) => d.addEventListener("click", () => { show(i); play(); }));
+dots.forEach((d, i) => {
+  d.addEventListener("click", () => { show(i); play(); });
+  d.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      const next = (i + (e.key === "ArrowRight" ? 1 : -1) + dots.length) % dots.length;
+      show(next);
+      play();
+      dots[next].focus();
+    }
+  });
+});
 play();
 
 /* ---------- Scroll reveal ---------- */
@@ -169,7 +182,7 @@ function loadProjects() {
       grid.innerHTML = projects.map((p, i) => `
   <figure class="card reveal" data-cat="${p.cat}" data-i="${i}" tabindex="0" role="button" aria-label="Open ${p.title}" style="aspect-ratio:${p.w}/${p.h}">
     <img src="${img(p, "s")}" srcset="${img(p, "s")} ${Math.round(p.w / 2)}w, ${img(p, "l")} ${p.w}w" sizes="(max-width: 600px) 50vw, (max-width: 1080px) 33vw, 25vw" width="${p.w}" height="${p.h}" alt="${p.title}" loading="lazy">
-    <figcaption class="card__cap"><small>${LABELS[p.cat] || p.cat}</small><h4>${p.title}</h4></figcaption>
+    <figcaption class="card__cap"><small>${LABELS[p.cat] || p.cat}</small><h3>${p.title}</h3></figcaption>
   </figure>`).join("");
       moreBtn.textContent = `Show all ${projects.length} projects`;
       applyFilter();
@@ -224,9 +237,10 @@ const step = d => {
   openLb(v[(v.indexOf(lbIndex) + d + v.length) % v.length]);
 };
 const trapFocus = (e, els) => {
-  const list = els.filter(el => el && !el.disabled && el.offsetParent !== null);
+  const list = els.filter(el => el && !el.disabled && el.getClientRects().length > 0);
   if (!list.length) return;
   const first = list[0], last = list[list.length - 1];
+  if (!list.includes(document.activeElement)) { e.preventDefault(); first.focus(); return; }
   if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
   else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
 };
@@ -264,12 +278,13 @@ const vio = new IntersectionObserver(entries => entries.forEach(e => {
 $$(".walk__clip video").forEach(v => {
   const wrap = v.closest(".walk__video-wrap");
   if (wrap) {
-    v.addEventListener("play", () => wrap.classList.add("is-playing"));
-    v.addEventListener("pause", () => wrap.classList.remove("is-playing"));
-    v.addEventListener("ended", () => wrap.classList.remove("is-playing"));
-    wrap.addEventListener("click", () => {
-      if (v.paused) v.play().catch(() => {});
-      else v.pause();
+    const toggleVideo = () => { if (v.paused) v.play().catch(() => {}); else v.pause(); };
+    v.addEventListener("play", () => { wrap.classList.add("is-playing"); wrap.setAttribute("aria-pressed", "true"); });
+    v.addEventListener("pause", () => { wrap.classList.remove("is-playing"); wrap.setAttribute("aria-pressed", "false"); });
+    v.addEventListener("ended", () => { wrap.classList.remove("is-playing"); wrap.setAttribute("aria-pressed", "false"); });
+    wrap.addEventListener("click", toggleVideo);
+    wrap.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleVideo(); }
     });
   }
   vio.observe(v);
@@ -284,12 +299,14 @@ const parallax = () => {
   const p = (r.top + r.height / 2 - innerHeight / 2) / innerHeight;
   bandBg.style.transform = `translateY(${p * -60}px)`;
 };
-window.addEventListener("scroll", parallax, { passive: true });
-parallax();
+if (!reducedMotion) {
+  window.addEventListener("scroll", parallax, { passive: true });
+  parallax();
+}
 
 /* ---------- Cursor ---------- */
 const cursor = $("#cursor");
-if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+if (matchMedia("(hover: hover) and (pointer: fine)").matches && !reducedMotion) {
   let x = 0, y = 0, cx = 0, cy = 0;
   addEventListener("mousemove", e => { x = e.clientX; y = e.clientY; cursor.classList.add("is-on"); });
   document.addEventListener("mouseleave", () => cursor.classList.remove("is-on"));
@@ -350,17 +367,44 @@ if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
 
 /* ---------- Quote form ---------- */
 const form = $("#quoteForm");
+const requiredFields = {
+  name: "Please enter your name.",
+  phone: "Please enter your phone number.",
+  service: "Please choose a service."
+};
+const setFieldError = (k, message) => {
+  const el = form.elements[k];
+  const err = $(`#${el.id}-err`);
+  el.closest(".field").classList.toggle("is-invalid", !!message);
+  if (message) el.setAttribute("aria-invalid", "true");
+  else el.removeAttribute("aria-invalid");
+  if (err) {
+    err.textContent = message;
+    err.hidden = !message;
+  }
+};
+Object.keys(requiredFields).forEach(k => {
+  const el = form.elements[k];
+  const ev = el.tagName === "SELECT" ? "change" : "input";
+  el.addEventListener(ev, () => {
+    if (String(el.value || "").trim()) setFieldError(k, "");
+  });
+});
 form.addEventListener("submit", e => {
   e.preventDefault();
   const d = Object.fromEntries(new FormData(form));
-  let ok = true;
-  ["name", "phone", "service"].forEach(k => {
+  let firstBad = null;
+  Object.entries(requiredFields).forEach(([k, errText]) => {
     const bad = !String(d[k] || "").trim();
-    form.elements[k].closest(".field").classList.toggle("is-invalid", bad);
-    if (bad) ok = false;
+    setFieldError(k, bad ? errText : "");
+    if (bad && !firstBad) firstBad = form.elements[k];
   });
   const msg = $("#formMsg");
-  if (!ok) { msg.textContent = "Please fill in your name, phone and the service you need."; return; }
+  if (firstBad) {
+    msg.textContent = "Please fill in your name, phone and the service you need.";
+    firstBad.focus();
+    return;
+  }
 
   const text = `Hi Carpenza Interiors, I'd like a quote.\n\nName: ${d.name}\nPhone: ${d.phone}\nService: ${d.service}${d.message ? `\nDetails: ${d.message}` : ""}`;
   window.open(`https://wa.me/918722304278?text=${encodeURIComponent(text)}`, "_blank", "noopener");

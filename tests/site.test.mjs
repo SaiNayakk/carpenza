@@ -104,6 +104,59 @@ test("edge-filling wordmark, row/card hover+focus preview, and walkthrough play 
   assert.equal((monolith.match(/class="film__play"/g) || []).length, 3, "monolith walkthrough play icons");
 });
 
+test("skip link, mobile menu aria-expanded, landmarks, and reduced motion across designs", () => {
+  const css = readFileSync("src/styles.css", "utf8");
+  const atelier = readFileSync("dist/designs/atelier/index.html", "utf8");
+  const monolith = readFileSync("dist/designs/monolith/index.html", "utf8");
+
+  for (const [name, doc, styleAndScript] of [
+    ["noir", html, css + js],
+    ["atelier", atelier, atelier],
+    ["monolith", monolith, monolith],
+  ]) {
+    // Skip link appears before header and targets <main id="main">
+    const skipIdx = doc.indexOf('class="skip-link"');
+    const headerIdx = doc.indexOf("<header");
+    assert.ok(skipIdx > -1 && skipIdx < headerIdx, `${name} skip link must precede header`);
+    assert.match(doc, /<a class="skip-link" href="#main">Skip to content<\/a>/, `${name} skip link markup`);
+    assert.match(doc, /<main id="main"/, `${name} main landmark target`);
+
+    // Landmarks and single h1
+    assert.match(doc, /<header\b/, `${name} header landmark`);
+    assert.match(doc, /<nav\b/, `${name} nav landmark`);
+    assert.match(doc, /<footer\b/, `${name} footer landmark`);
+    assert.equal((doc.match(/<h1\b/g) || []).length, 1, `${name} single h1`);
+
+    // Mobile menu toggle aria-expanded and Escape/focus restoration
+    assert.match(doc, /id="navToggle"[^>]*aria-expanded="false"/, `${name} toggle aria-expanded`);
+    assert.match(styleAndScript, /aria-expanded/, `${name} toggles aria-expanded`);
+    assert.match(styleAndScript, /e\.key === "Escape"/, `${name} Escape closes menu/lightbox`);
+
+    // Focus-visible and reduced-motion styles
+    assert.match(styleAndScript, /:focus-visible/, `${name} missing :focus-visible`);
+    assert.match(styleAndScript, /@media \(prefers-reduced-motion: reduce\)/, `${name} missing prefers-reduced-motion`);
+  }
+
+  // Custom cursor hidden under pointer: coarse and prefers-reduced-motion
+  assert.match(css, /\(pointer: coarse\),\s*\(prefers-reduced-motion: reduce\)\s*\{\s*\.cursor\s*\{\s*display:\s*none;/, "noir cursor hidden for coarse pointer and reduced motion");
+  assert.match(js, /pointer: fine\)"\)\.matches && !reducedMotion/, "noir cursor loop skips reduced motion");
+  assert.doesNotMatch(js, /<h4>/, "noir gallery cards should not skip h3 to h4");
+});
+
+test("quote form has programmatic labels, required cues, aria-describedby errors, and status announcement", () => {
+  for (const id of ["f-name", "f-phone", "f-service", "f-msg"]) {
+    assert.match(html, new RegExp(`id="${id}"`), `missing field #${id}`);
+    assert.match(html, new RegExp(`<label for="${id}">`), `missing <label for="${id}">`);
+  }
+  for (const id of ["f-name", "f-phone", "f-service"]) {
+    assert.match(html, new RegExp(`id="${id}"[^>]*required[^>]*aria-required="true"[^>]*aria-describedby="${id}-err"`), `missing required/aria-describedby on #${id}`);
+    assert.match(html, new RegExp(`id="${id}-err"`), `missing error container #${id}-err`);
+  }
+  assert.match(html, /id="formMsg"[^>]*role="status"[^>]*aria-live="polite"/, "formMsg missing polite live region");
+  assert.match(js, /aria-invalid/, "script missing aria-invalid handling");
+  assert.match(js, /firstBad\.focus\(\)/, "script missing focus move to first invalid field");
+});
+
 test("SEO metadata, og:image, JSON-LD, sitemap.xml and 404.html are built into dist", () => {
   const origin = "https://sainayakk.github.io/carpenza/";
   assert.match(html, new RegExp(`<link rel="canonical" href="${origin}">`));
