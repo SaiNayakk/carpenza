@@ -13,7 +13,7 @@
 <style>
   :root {
     --bg: #e4e2de; --bg-2: #d9d6d0; --ink: #111110; --muted: #5f5c57; --rule: #111110;
-    --accent: #a8823f;
+    --accent: #70521e; --accent-light: #c49b52;
     --sans: "Archivo", "Helvetica Neue", Arial, sans-serif; --cond: "Barlow Condensed", "Arial Narrow", sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
     --pad: clamp(16px, 3vw, 40px); --gap: clamp(12px, 1.6vw, 24px); --ease: cubic-bezier(.2, .7, .2, 1);
   }
@@ -24,6 +24,14 @@
   a { color: inherit; text-decoration: none; }
   button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; text-align: left; }
   button, a, [role="button"] { touch-action: manipulation; }
+  :is(a, button, [tabindex], [role="button"], [role="tab"]):focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .skip-link {
+    position: fixed; left: 16px; top: 16px; z-index: 300;
+    padding: 12px 18px; background: var(--ink); color: var(--bg); border: 2px solid var(--bg);
+    font: 500 12px/1 var(--mono); text-transform: uppercase;
+    transform: translateY(-200%); opacity: 0; pointer-events: none;
+  }
+  .skip-link:focus, .skip-link:focus-visible { transform: translateY(0); opacity: 1; pointer-events: auto; outline: 2px solid var(--ink); outline-offset: 3px; }
   .mono { font: 400 12px/1.4 var(--mono); letter-spacing: .02em; text-transform: uppercase; }
   .wrap { padding: 0 var(--pad); }
   .g12 { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); }
@@ -68,7 +76,7 @@
   .btn { display: inline-flex; align-items: center; justify-content: space-between; gap: 24px; padding: 12px 14px; border: 1px solid var(--ink); font: 500 12px/1 var(--mono); text-transform: uppercase; transition: background .2s, color .2s; }
   .btn::after { content: "→"; }
   .btn--fill { background: var(--ink); color: var(--bg); }
-  @media (hover: hover) { .btn:hover { background: var(--accent); border-color: var(--accent); color: var(--ink); } }
+  @media (hover: hover) { .btn:hover { background: var(--accent-light); border-color: var(--ink); color: var(--ink); } }
   .hero__imgs { grid-column: 5 / span 8; display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: var(--gap); }
   .hero__imgs figure { margin: 0; }
   .hero__imgs img { width: 100%; aspect-ratio: 3/4; object-fit: cover; object-position: 50% 65%; }
@@ -91,6 +99,7 @@
   .tabs button { padding: 10px 14px; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
   .tabs button sup { color: var(--muted); margin-left: 4px; }
   .tabs button.is-on { background: var(--ink); color: var(--bg); }
+  .tabs button.is-on:focus-visible { outline: 2px solid var(--bg); outline-offset: -4px; }
   .tabs button.is-on sup { color: var(--bg-2); }
   .rows { border-top: 1px solid var(--rule); }
   .rows__status { border: 1px solid var(--rule); background: var(--bg-2); padding: 18px 20px; margin-bottom: var(--gap); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
@@ -101,7 +110,7 @@
   .row__thumb { display: none; }
   .row__go { justify-self: end; }
   @media (hover: hover) and (pointer: fine) { .row:hover, .row:focus-within { background: var(--ink); color: var(--bg); padding-left: 12px; padding-right: 12px; } }
-  .row:focus-visible, .row:focus-within { outline: 2px solid var(--accent); outline-offset: -2px; background: var(--ink); color: var(--bg); padding-left: 12px; padding-right: 12px; }
+  .row:focus-visible, .row:focus-within { outline: 2px solid var(--accent-light); outline-offset: -3px; background: var(--ink); color: var(--bg); padding-left: 12px; padding-right: 12px; }
   .peek { position: fixed; z-index: 20; width: 240px; pointer-events: none; opacity: 0; transform: translate(-50%, -110%) scale(.96); transition: opacity .2s, transform .2s var(--ease); }
   .peek.is-on { opacity: 1; transform: translate(-50%, -110%) scale(1); }
   .peek img { width: 100%; height: auto; }
@@ -133,18 +142,20 @@
   .proc p { margin: 0; color: var(--muted); }
 
   /* contact */
-  .contact { background: var(--ink); color: var(--bg); padding: clamp(56px, 8vw, 110px) var(--pad) 0; }
+  .contact { background: var(--ink); color: var(--bg); padding: clamp(56px, 8vw, 110px) var(--pad) 40px; }
+  .contact :is(a, button):focus-visible, .foot :is(a, button):focus-visible { outline-color: var(--bg); }
   .contact .sec__head h2 { color: var(--bg); }
   .contact a.big { display: grid; grid-template-columns: 3fr 9fr; gap: var(--gap); align-items: baseline; padding: 16px 0; border-top: 1px solid #3a3936; transition: color .2s; }
   .contact a.big span { overflow-wrap: anywhere; }
   .contact a.big strong { font: 800 clamp(40px, 8vw, 132px)/.9 var(--cond); letter-spacing: -.01em; }
-  @media (hover: hover) and (pointer: fine) { .contact a.big:hover { color: var(--accent); } }
+  @media (hover: hover) and (pointer: fine) { .contact a.big:hover { color: var(--accent-light); } }
+  .foot-wrap { background: var(--ink); padding: 0 var(--pad); }
   .foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: 40px 0; border-top: 1px solid #3a3936; color: #9a978f; }
   .foot img { height: 48px; width: auto; }
   .foot__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; }
   .foot__styles { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .foot__styles a { color: var(--bg); border-bottom: 1px solid #5f5c57; }
-  @media (hover: hover) and (pointer: fine) { .foot__styles a:hover { color: var(--accent); border-color: var(--accent); } }
+  @media (hover: hover) and (pointer: fine) { .foot__styles a:hover { color: var(--accent-light); border-color: var(--accent-light); } }
 
   /* lightbox */
   .lb { position: fixed; inset: 0; z-index: 30; background: var(--bg); display: grid; grid-template-rows: auto 1fr; }
@@ -185,18 +196,19 @@
     .bar__call { font-size: 11px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    * { transition: none !important; }
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     html { scroll-behavior: auto; }
     .rv { opacity: 1; transform: none; }
   }
 </style>
 </head>
-<body>
+<body id="top">
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="bar">
   <div class="wrap g12">
     <a class="bar__brand" href="#top"><img src="../../assets/mark.png" alt="" width="44" height="40">CARPENZA</a>
     <span class="bar__what mono">Interiors &amp; carpentry</span>
-    <nav class="mono"><a href="#work">Work</a><a href="#index">Index</a><a href="#services">Services</a><a href="#contact">Contact</a></nav>
+    <nav class="mono" aria-label="Primary"><a href="#work">Work</a><a href="#index">Index</a><a href="#services">Services</a><a href="#contact">Contact</a></nav>
     <div class="bar__actions">
       <a class="bar__call mono" href="tel:+918722304278">+91 87223 04278</a>
       <button class="bar__toggle mono" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mnav">Menu</button>
@@ -210,13 +222,15 @@
         <span class="mono">Navigation</span>
         <button class="mnav__close mono" id="mnavClose" type="button" aria-label="Close menu">Close</button>
       </div>
-      <ul class="mnav__links">
-        <li><a href="#work"><span>Work</span><span class="mono">01</span></a></li>
-        <li><a href="#index"><span>Index</span><span class="mono">02</span></a></li>
-        <li><a href="#services"><span>Services</span><span class="mono">03</span></a></li>
-        <li><a href="#films"><span>Films</span><span class="mono">04</span></a></li>
-        <li><a href="#contact"><span>Contact</span><span class="mono">05</span></a></li>
-      </ul>
+      <nav aria-label="Mobile menu">
+        <ul class="mnav__links">
+          <li><a href="#work"><span>Work</span><span class="mono">01</span></a></li>
+          <li><a href="#index"><span>Index</span><span class="mono">02</span></a></li>
+          <li><a href="#services"><span>Services</span><span class="mono">03</span></a></li>
+          <li><a href="#films"><span>Films</span><span class="mono">04</span></a></li>
+          <li><a href="#contact"><span>Contact</span><span class="mono">05</span></a></li>
+        </ul>
+      </nav>
     </div>
     <div class="mnav__foot mono">
       <a href="tel:+918722304278">+91 87223 04278</a>
@@ -225,7 +239,8 @@
   </div>
 </div>
 
-<main id="top" class="wrap">
+<main id="main" tabindex="-1">
+<div class="wrap">
   <section class="hero">
     <h1 class="rv">Carpenza</h1>
     <div class="g12">
@@ -280,9 +295,9 @@
   <section class="sec" id="films">
     <div class="sec__head"><span class="mono">(04) Films</span><h2 class="rv">On site</h2></div>
     <div class="films">
-      <figure><div class="film__wrap"><video src="../../assets/video/walkthrough-kitchen.mp4" poster="../../assets/video/walkthrough-kitchen.webp" muted loop playsinline preload="none"></video><span class="film__play" aria-hidden="true"></span></div><figcaption class="mono"><span>F.01</span><span>Kitchen &amp; dining</span></figcaption></figure>
-      <figure><div class="film__wrap"><video src="../../assets/video/walkthrough-bedroom.mp4" poster="../../assets/video/walkthrough-bedroom.webp" muted loop playsinline preload="none"></video><span class="film__play" aria-hidden="true"></span></div><figcaption class="mono"><span>F.02</span><span>Bedroom</span></figcaption></figure>
-      <figure><div class="film__wrap"><video src="../../assets/video/walkthrough-home.mp4" poster="../../assets/video/walkthrough-home.webp" muted loop playsinline preload="none"></video><span class="film__play" aria-hidden="true"></span></div><figcaption class="mono"><span>F.03</span><span>Wardrobes</span></figcaption></figure>
+      <figure><div class="film__wrap" tabindex="0" role="button" aria-pressed="false" aria-label="Play walkthrough: Kitchen and dining"><video src="../../assets/video/walkthrough-kitchen.mp4" poster="../../assets/video/walkthrough-kitchen.webp" muted loop playsinline preload="none" aria-label="Walkthrough of a finished kitchen"></video><span class="film__play" aria-hidden="true"></span></div><figcaption class="mono"><span>F.01</span><span>Kitchen &amp; dining</span></figcaption></figure>
+      <figure><div class="film__wrap" tabindex="0" role="button" aria-pressed="false" aria-label="Play walkthrough: Bedroom"><video src="../../assets/video/walkthrough-bedroom.mp4" poster="../../assets/video/walkthrough-bedroom.webp" muted loop playsinline preload="none" aria-label="Walkthrough of a finished bedroom"></video><span class="film__play" aria-hidden="true"></span></div><figcaption class="mono"><span>F.02</span><span>Bedroom</span></figcaption></figure>
+      <figure><div class="film__wrap" tabindex="0" role="button" aria-pressed="false" aria-label="Play walkthrough: Wardrobes"><video src="../../assets/video/walkthrough-home.mp4" poster="../../assets/video/walkthrough-home.webp" muted loop playsinline preload="none" aria-label="Walkthrough of finished bedrooms and wardrobes"></video><span class="film__play" aria-hidden="true"></span></div><figcaption class="mono"><span>F.03</span><span>Wardrobes</span></figcaption></figure>
     </div>
   </section>
 
@@ -295,13 +310,17 @@
       <div class="rv"><span class="mono">P.04</span><h3>Handover</h3><p>A walkthrough together and touch-ups done.</p></div>
     </div>
   </section>
-</main>
+</div>
 
 <section class="contact" id="contact">
   <div class="sec__head"><span class="mono">(06) Contact</span><h2>Start a project</h2></div>
   <a class="big" href="tel:+918722304278"><span class="mono">Call</span><strong>87223 04278</strong></a>
   <a class="big" href="tel:+918722932746"><span class="mono">Call</span><strong>87229 32746</strong></a>
   <a class="big" href="https://wa.me/918722304278?text=Hi%20Carpenza%20Interiors%2C%20I%27d%20like%20a%20quote." target="_blank" rel="noopener"><span class="mono">Message</span><strong>WhatsApp</strong></a>
+</section>
+</main>
+
+<footer class="foot-wrap">
   <div class="foot mono">
     <img src="../../assets/lockup.png" alt="Carpenza Interiors" width="1746" height="436">
     <div class="foot__meta">
@@ -309,7 +328,7 @@
       <span>© <span id="y"></span> Carpenza Interiors</span>
     </div>
   </div>
-</section>
+</footer>
 
 <div class="peek" id="peek" aria-hidden="true"><img alt=""></div>
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-labelledby="lbc">
@@ -324,9 +343,10 @@ const CATS = { kitchen: "Kitchen", wardrobe: "Wardrobe", living: "Living & TV", 
 $("#y").textContent = new Date().getFullYear();
 
 const trapFocus = (e, els) => {
-  const list = els.filter(el => el && !el.disabled && el.offsetParent !== null);
+  const list = els.filter(el => el && !el.disabled && el.getClientRects().length > 0);
   if (!list.length) return;
   const first = list[0], last = list[list.length - 1];
+  if (!list.includes(document.activeElement)) { e.preventDefault(); first.focus(); return; }
   if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
   else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
 };
@@ -370,10 +390,12 @@ const vio = new IntersectionObserver(es => es.forEach(e => {
 $$("video").forEach(v => {
   const wrap = v.closest(".film__wrap");
   if (wrap) {
-    v.addEventListener("play", () => wrap.classList.add("is-playing"));
-    v.addEventListener("pause", () => wrap.classList.remove("is-playing"));
-    v.addEventListener("ended", () => wrap.classList.remove("is-playing"));
-    wrap.addEventListener("click", () => { if (v.paused) v.play().catch(() => {}); else v.pause(); });
+    const toggleVideo = () => { if (v.paused) v.play().catch(() => {}); else v.pause(); };
+    v.addEventListener("play", () => { wrap.classList.add("is-playing"); wrap.setAttribute("aria-pressed", "true"); });
+    v.addEventListener("pause", () => { wrap.classList.remove("is-playing"); wrap.setAttribute("aria-pressed", "false"); });
+    v.addEventListener("ended", () => { wrap.classList.remove("is-playing"); wrap.setAttribute("aria-pressed", "false"); });
+    wrap.addEventListener("click", toggleVideo);
+    wrap.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleVideo(); } });
   }
   vio.observe(v);
 });
