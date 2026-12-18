@@ -103,3 +103,48 @@ test("edge-filling wordmark, row/card hover+focus preview, and walkthrough play 
   assert.equal((atelier.match(/class="film__play"/g) || []).length, 3, "atelier walkthrough play icons");
   assert.equal((monolith.match(/class="film__play"/g) || []).length, 3, "monolith walkthrough play icons");
 });
+
+test("SEO metadata, og:image, JSON-LD, sitemap.xml and 404.html are built into dist", () => {
+  const origin = "https://sainayakk.github.io/carpenza/";
+  assert.match(html, new RegExp(`<link rel="canonical" href="${origin}">`));
+  assert.match(html, /<meta property="og:type" content="website">/);
+  assert.match(html, new RegExp(`<meta property="og:url" content="${origin}">`));
+  assert.match(html, /<meta property="og:site_name" content="Carpenza Interiors">/);
+  assert.match(html, /<meta property="og:locale" content="en_IN">/);
+  assert.match(html, /<meta property="og:image:width" content="1200">/);
+  assert.match(html, /<meta property="og:image:height" content="630">/);
+  assert.match(html, /<meta property="og:image:alt" content="[^"]+">/);
+  assert.match(html, /<meta name="twitter:card" content="summary_large_image">/);
+  assert.match(html, /<meta name="twitter:title" content="[^"]+">/);
+  assert.match(html, /<meta name="twitter:description" content="[^"]+">/);
+
+  const ogImage = html.match(/<meta property="og:image" content="([^"]+)">/)?.[1];
+  assert.ok(ogImage && ogImage.startsWith(origin), "og:image absolute URL");
+  assert.equal(html.match(/<meta name="twitter:image" content="([^"]+)">/)?.[1], ogImage);
+  assert.ok(existsSync("dist/" + ogImage.slice(origin.length)), "og:image exists in dist");
+
+  const ldRaw = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
+  assert.ok(ldRaw, "JSON-LD script missing");
+  const ld = JSON.parse(ldRaw);
+  assert.equal(ld["@type"], "HomeAndConstructionBusiness");
+  assert.equal(ld.name, "Carpenza Interiors");
+  assert.equal(ld.url, origin);
+  assert.deepEqual(ld.telephone, ["+91 87223 04278", "+91 87229 32746"]);
+  assert.equal(ld.areaServed, undefined, "areaServed should not be invented");
+
+  assert.ok(existsSync("dist/sitemap.xml"), "dist/sitemap.xml missing");
+  const sitemap = readFileSync("dist/sitemap.xml", "utf8");
+  assert.match(sitemap, new RegExp(`<loc>${origin}</loc>`));
+  const robots = readFileSync("dist/robots.txt", "utf8");
+  assert.match(robots, new RegExp(`Sitemap:\\s*${origin}sitemap\\.xml`));
+
+  assert.ok(existsSync("dist/404.html"), "dist/404.html missing");
+  const notFound = readFileSync("dist/404.html", "utf8");
+  const cssRef = notFound.match(/href="(assets\/styles\.[0-9a-f]{10}\.css)"/)?.[1];
+  assert.ok(cssRef && existsSync("dist/" + cssRef), "404.html hashed stylesheet exists in dist");
+  assert.match(notFound, /href="\.\/"/, "404.html links back home");
+  // Pages serves 404.html at the missing URL, so relative links need a fixed base
+  assert.match(notFound, /<base href="\/carpenza\/">/, "404.html pins relative links to the site root");
+  assert.match(notFound, /tel:\+918722304278/, "404.html includes phone number");
+  assert.doesNotMatch(notFound, /[–—]/, "404.html has an em/en dash");
+});

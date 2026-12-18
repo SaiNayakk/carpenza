@@ -26,6 +26,7 @@ export function build() {
   mkdirSync(join(DIST, "assets"), { recursive: true });
 
   let html = readFileSync(join(SRC, "index.html"), "utf8");
+  let notFound = readFileSync(join(SRC, "404.html"), "utf8");
   for (const [file, refs] of Object.entries(HASHED)) {
     const bytes = readFileSync(join(SRC, file));
     const out = `assets/${hashedName(file, bytes)}`;
@@ -34,13 +35,15 @@ export function build() {
       const quoted = new RegExp(`(["'])${ref.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\1`, "g");
       if (!quoted.test(html)) throw new Error(`index.html no longer references ${ref}`);
       html = html.replace(quoted, `$1${out}$1`);
+      notFound = notFound.replace(quoted, `$1${out}$1`);
     }
   }
   writeFileSync(join(DIST, "index.html"), html);
+  writeFileSync(join(DIST, "404.html"), notFound);
 
   // photos, videos and logos ship as they are
   cpSync(join(SRC, "assets"), join(DIST, "assets"), { recursive: true });
-  for (const f of ["CNAME", ".nojekyll", "robots.txt"]) {
+  for (const f of ["CNAME", ".nojekyll", "robots.txt", "sitemap.xml"]) {
     try { cpSync(join(SRC, f), join(DIST, f)); } catch {}
   }
   // alternative design directions, self-contained pages that share assets/
