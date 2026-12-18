@@ -19,7 +19,7 @@ try {
 
 for (const [name, doc] of [["index.html", html], ["404.html", notFound]]) {
   for (const [, ref] of [...doc.matchAll(/(?:src|href|poster)="([^"#:]+)"|url\('([^']+)'\)/g)].map(m => [m[0], m[1] || m[2]])) {
-    if (ref === "./") continue;
+    if (ref === "./" || ref === "/carpenza/") continue; // home link and the 404 page's <base>
     if (!existsSync(join("src", ref))) problems.push(`${name}: missing file: ${ref}`);
   }
 }
