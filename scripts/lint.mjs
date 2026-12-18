@@ -16,7 +16,7 @@ try {
   problems.push(`script.js does not parse:\n${e.stderr}`);
 }
 
-for (const [, ref] of [...html.matchAll(/(?:src|href|poster)="([^"#:]+)"|url\('([^']+)'\)/g)].map(m => [m[0], m[1] || m[2]])) {
+for (const [, ref] of [...html.matchAll(/(?:src|href|poster|data-src|data-img)="([^"#:]+)"|url\('([^']+)'\)/g)].map(m => [m[0], m[1] || m[2]])) {
   if (!existsSync(join("src", ref))) problems.push(`missing file: ${ref}`);
 }
 

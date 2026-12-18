@@ -91,13 +91,13 @@ body::after {
 .loader {
   position: fixed; inset: 0; z-index: 200; background: var(--bg);
   display: grid; place-content: center; justify-items: center; gap: 18px;
-  transition: opacity .9s var(--ease), visibility .9s;
+  transition: opacity .5s var(--ease), visibility .5s;
 }
-.loader.is-done { opacity: 0; visibility: hidden; }
-.loader__mark { width: 132px; height: auto; animation: rise 1.2s var(--ease) both; }
-.loader__word { font: 400 18px/1 var(--serif); letter-spacing: .6em; color: var(--gold); animation: rise 1.2s .2s var(--ease) both; }
+.loader.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
+.loader__mark { width: 132px; height: auto; animation: rise .6s var(--ease) both; }
+.loader__word { font: 400 18px/1 var(--serif); letter-spacing: .6em; color: var(--gold); animation: rise .6s .1s var(--ease) both; }
 .loader__bar { width: 160px; height: 1px; background: var(--line); overflow: hidden; }
-.loader__bar span { display: block; height: 100%; background: var(--gold); animation: load 1.4s var(--ease) forwards; transform-origin: left; }
+.loader__bar span { display: block; height: 100%; background: var(--gold); animation: load .8s var(--ease) forwards; transform-origin: left; }
 @keyframes load { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes rise { from { opacity: 0; transform: translateY(20px); } }
 
@@ -162,7 +162,7 @@ body::after {
 }
 .hero__slides, .hero__slide, .hero__veil { position: absolute; inset: 0; }
 .hero__slide {
-  background: var(--img) center/cover no-repeat;
+  width: 100%; height: 100%; object-fit: cover;
   opacity: 0; transform: scale(1.12);
   transition: opacity 1.8s var(--ease), transform 8s linear;
 }
@@ -463,6 +463,7 @@ body.is-ready .hero__title .line > span { transform: none; }
   .eyebrow::before { width: 24px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .loader { display: none; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   html { scroll-behavior: auto; }
   .reveal { opacity: 1; transform: none; }

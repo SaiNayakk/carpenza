@@ -109,14 +109,18 @@ def photos():
 
 def logo():
     banner = Image.open(os.path.join(IN, "01-banner.jpg")).convert("RGB")
-    for name, box in (("mark", (92, 52, 290, 232)), ("lockup", (92, 30, 965, 248))):
-        img = banner.crop(box)
-        img = img.resize((img.width * 2, img.height * 2), Image.LANCZOS)
+    for name, box, size in (
+        ("mark", (92, 52, 290, 232), (264, 240)),
+        ("lockup", (92, 30, 965, 248), (640, 160)),
+    ):
+        img = banner.crop(box).resize(size, Image.LANCZOS)
         # gold on black: brightness becomes opacity so it sits on any dark background
         alpha = img.convert("L").point(lambda v: 0 if v < 28 else min(255, int((v - 28) * 1.6)))
         img.putalpha(alpha)
-        img.save(os.path.join(OUT, f"{name}.png"), optimize=True)
-    banner.crop((92, 52, 290, 232)).resize((180, 180), Image.LANCZOS).save(os.path.join(OUT, "icon.png"))
+        img.save(os.path.join(OUT, f"{name}.webp"), "WEBP", quality=85, alpha_quality=90, method=6)
+    mark_rgb = banner.crop((92, 52, 290, 232))
+    mark_rgb.resize((180, 180), Image.LANCZOS).quantize(colors=256).save(os.path.join(OUT, "icon.png"), "PNG", optimize=True)
+    mark_rgb.resize((32, 32), Image.LANCZOS).quantize(colors=256).save(os.path.join(OUT, "icon-32.png"), "PNG", optimize=True)
 
 
 def videos():

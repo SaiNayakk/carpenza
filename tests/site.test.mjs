@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
+import vm from "node:vm";
 import { build } from "../scripts/build.mjs";
 
 const html = build();
@@ -9,7 +10,7 @@ const js = readFileSync("src/script.js", "utf8");
 const photos = JSON.parse(readFileSync("src/assets/work/photos.json", "utf8"));
 
 test("hashed assets exist, paths are relative and the page points at them", () => {
-  const refs = [...html.matchAll(/(?:src|href|poster)="(assets\/[^"]+)"/g)].map(m => m[1]);
+  const refs = [...html.matchAll(/(?:src|href|poster|data-src|data-img)="(assets\/[^"]+)"/g)].map(m => m[1]);
   assert.ok(refs.some(r => /^assets\/styles\.[0-9a-f]{10}\.css$/.test(r)), "stylesheet");
   assert.ok(refs.some(r => /^assets\/script\.[0-9a-f]{10}\.js$/.test(r)), "script");
   assert.doesNotMatch(html, /(?:src|href)="\/assets\//, "absolute asset paths break under /repo/");
@@ -102,4 +103,139 @@ test("edge-filling wordmark, row/card hover+focus preview, and walkthrough play 
   assert.equal((html.match(/class="walk__play"/g) || []).length, 3, "noir walkthrough play icons");
   assert.equal((atelier.match(/class="film__play"/g) || []).length, 3, "atelier walkthrough play icons");
   assert.equal((monolith.match(/class="film__play"/g) || []).length, 3, "monolith walkthrough play icons");
+});
+
+test("right-sized WebP logos and PNG favicons are shipped and referenced", () => {
+  for (const f of ["mark.webp", "lockup.webp", "icon.png", "icon-32.png"]) {
+    assert.ok(existsSync("dist/assets/" + f), "missing dist/assets/" + f);
+  }
+  assert.ok(!existsSync("dist/assets/mark.png"), "oversized mark.png should not ship");
+  assert.ok(!existsSync("dist/assets/lockup.png"), "oversized lockup.png should not ship");
+
+  const docs = [
+    ["noir", html],
+    ["designs", readFileSync("dist/designs/index.html", "utf8")],
+    ["atelier", readFileSync("dist/designs/atelier/index.html", "utf8")],
+    ["monolith", readFileSync("dist/designs/monolith/index.html", "utf8")],
+  ];
+  for (const [name, doc] of docs) {
+    assert.doesNotMatch(doc, /(?:mark|lockup)\.png/, `${name} still references PNG logo`);
+    assert.match(doc, /rel="icon"[^>]*icon-32\.png/, `${name} missing 32x32 PNG favicon`);
+    assert.match(doc, /rel="apple-touch-icon"[^>]*icon\.png/, `${name} missing 180x180 apple-touch-icon`);
+  }
+});
+
+test("images have explicit dimensions, lazy-loading below fold, and fetchpriority=high on hero LCP", () => {
+  const docs = [
+    ["noir", html],
+    ["designs", readFileSync("dist/designs/index.html", "utf8")],
+    ["atelier", readFileSync("dist/designs/atelier/index.html", "utf8")],
+    ["monolith", readFileSync("dist/designs/monolith/index.html", "utf8")],
+  ];
+  for (const [name, doc] of docs) {
+    const htmlOnly = doc.replace(/<script>[\s\S]*?<\/script>/g, "");
+    for (const [tag] of htmlOnly.matchAll(/<img\b[^>]*>/g)) {
+      assert.match(tag, /\bwidth="\d+"/, `${name} img missing width: ${tag}`);
+      assert.match(tag, /\bheight="\d+"/, `${name} img missing height: ${tag}`);
+    }
+  }
+
+  for (const [name, doc] of docs.filter(([n]) => n !== "designs")) {
+    const heroImg = doc.match(/<img\b[^>]*fetchpriority="high"[^>]*>/);
+    assert.ok(heroImg, `${name} missing hero fetchpriority="high" img`);
+    assert.doesNotMatch(heroImg[0], /loading="lazy"/, `${name} hero LCP img must not be lazy`);
+  }
+
+  // Below-the-fold static images in Noir
+  assert.match(html, /class="intro__media[\s\S]*?<img[^>]*loading="lazy"[^>]*decoding="async"/);
+  assert.match(html, /class="footer__logo"[^>]*loading="lazy"[^>]*decoding="async"/);
+  assert.doesNotMatch(html, /class="service[^"]*"[^>]*style="--img:/, "services should defer background images via data-img");
+  assert.match(js, /bgIo\s*=\s*new IntersectionObserver/, "Noir should lazy-load data-img backgrounds");
+});
+
+test("gallery loads small images first and large only in lightbox", () => {
+  const atelier = readFileSync("dist/designs/atelier/index.html", "utf8");
+  const monolith = readFileSync("dist/designs/monolith/index.html", "utf8");
+
+  // Noir gallery card template uses -s only, lazy + async decoding, and lightbox loads -l
+  const noirCardMatch = js.match(/grid\.innerHTML\s*=\s*projects\.map\([\s\S]*?\.join\(""\)/);
+  assert.ok(noirCardMatch, "noir gallery card template missing");
+  assert.match(noirCardMatch[0], /img\(p,\s*"s"\)/);
+  assert.doesNotMatch(noirCardMatch[0], /img\(p,\s*"l"\)/, "noir gallery cards must not reference -l images");
+  assert.match(noirCardMatch[0], /loading="lazy"/);
+  assert.match(noirCardMatch[0], /decoding="async"/);
+  assert.match(js, /lbImg\.src\s*=\s*img\(p,\s*"l"\)/);
+
+  // Atelier & Monolith
+  assert.match(atelier, /<img src="\$\{src\(p,\s*"s"\)\}"[^>]*loading="lazy"[^>]*decoding="async"/);
+  assert.match(atelier, /\$\("#lbi"\)\.src\s*=\s*src\(p,\s*"l"\)/);
+  assert.match(monolith, /<img class="row__thumb" src="\$\{src\(p,\s*"s"\)\}"[^>]*width="56"[^>]*height="56"[^>]*loading="lazy"[^>]*decoding="async"/);
+  assert.match(monolith, /\$\("#lbi"\)\.src\s*=\s*src\(p,\s*"l"\)/);
+});
+
+test("walkthrough videos lazy-load via IntersectionObserver and respect prefers-reduced-motion", () => {
+  const atelier = readFileSync("dist/designs/atelier/index.html", "utf8");
+  const monolith = readFileSync("dist/designs/monolith/index.html", "utf8");
+  for (const [name, doc, script] of [
+    ["noir", html, js],
+    ["atelier", atelier, atelier.match(/<script>([\s\S]*?)<\/script>/)?.[1] || ""],
+    ["monolith", monolith, monolith.match(/<script>([\s\S]*?)<\/script>/)?.[1] || ""],
+  ]) {
+    assert.equal((doc.match(/<video[^>]*preload="none"[^>]*>/g) || []).length, 3, `${name} videos must use preload="none"`);
+    assert.match(script, /IntersectionObserver[\s\S]*!reducedMotion[\s\S]*\.play\(/, `${name} video observer must guard play with !reducedMotion`);
+    assert.match(script, /\.pause\(\)/, `${name} video observer must pause out of view`);
+  }
+});
+
+test("loader dismisses at DOMContentLoaded or short cap <= 1.2s and skips for reduced motion", () => {
+  const css = readFileSync("src/styles.css", "utf8");
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)\s*\{[\s\S]*?\.loader\s*\{\s*display:\s*none;/);
+  assert.doesNotMatch(js, /addEventListener\("load"/, "loader must not wait for window load");
+
+  const loaderSection = js.match(/\/\* ---------- Loader ---------- \*\/[\s\S]*?(?=\$\("#year"\))/)?.[0];
+  assert.ok(loaderSection, "loader section missing in script.js");
+
+  const runLoader = ({ reduced, readyState }) => {
+    const loaderClasses = new Set();
+    const bodyClasses = new Set();
+    const listeners = {};
+    const timers = [];
+    const ctx = {
+      reducedMotion: reduced,
+      $: sel => sel === "#loader" ? { classList: { add: c => loaderClasses.add(c) } } : null,
+      document: {
+        readyState,
+        body: { classList: { add: c => bodyClasses.add(c), remove: c => bodyClasses.delete(c) } },
+        addEventListener: (ev, fn) => { listeners[ev] = fn; },
+      },
+      setTimeout: (fn, ms) => { timers.push({ fn, ms }); return timers.length; },
+    };
+    vm.runInNewContext(loaderSection, ctx);
+    return { loaderClasses, bodyClasses, listeners, timers };
+  };
+
+  // Reduced motion skips loader immediately
+  const r1 = runLoader({ reduced: true, readyState: "loading" });
+  assert.ok(r1.loaderClasses.has("is-done"));
+  assert.ok(r1.bodyClasses.has("is-ready"));
+  assert.ok(!r1.bodyClasses.has("is-loading"));
+
+  // Normal motion dismisses on DOMContentLoaded and caps at <= 1200ms
+  const r2 = runLoader({ reduced: false, readyState: "loading" });
+  assert.ok(r2.bodyClasses.has("is-loading"));
+  assert.ok(!r2.loaderClasses.has("is-done"));
+  assert.ok(typeof r2.listeners.DOMContentLoaded === "function", "must listen for DOMContentLoaded");
+  assert.ok(r2.timers.length > 0 && r2.timers.every(t => t.ms <= 1200), "loader cap must be <= 1200ms");
+  r2.listeners.DOMContentLoaded();
+  assert.ok(r2.loaderClasses.has("is-done"));
+  assert.ok(r2.bodyClasses.has("is-ready"));
+  assert.ok(!r2.bodyClasses.has("is-loading"));
+});
+
+test("Google Fonts links use display=swap and trim unused weights", () => {
+  const atelier = readFileSync("dist/designs/atelier/index.html", "utf8");
+  const monolith = readFileSync("dist/designs/monolith/index.html", "utf8");
+  assert.match(html, /Cormorant\+Garamond:ital,wght@0,300;0,400;1,300&family=Montserrat:wght@300;400;500&display=swap/);
+  assert.match(atelier, /Instrument\+Serif:ital@0;1&family=Inter:wght@300;500&display=swap/);
+  assert.match(monolith, /Archivo:wght@400;700&family=Barlow\+Condensed:wght@600;700;800&family=IBM\+Plex\+Mono:wght@400;500&display=swap/);
 });

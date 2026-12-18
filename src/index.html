@@ -8,17 +8,17 @@
   <meta name="theme-color" content="#0b0a09">
   <meta property="og:title" content="Carpenza Interiors">
   <meta property="og:description" content="Crafted spaces. Timeless design. Modular kitchens, wardrobes, false ceilings and complete interiors.">
-  <link rel="icon" href="assets/icon.png">
-  <link rel="apple-touch-icon" href="assets/icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
   <div class="loader" id="loader" aria-hidden="true">
-    <img class="loader__mark" src="assets/mark.png" alt="" width="132" height="120">
+    <img class="loader__mark" src="assets/mark.webp" alt="" width="132" height="120">
     <div class="loader__word">C A R P E N Z A</div>
     <div class="loader__bar"><span></span></div>
   </div>
@@ -27,7 +27,7 @@
 
   <header class="nav" id="nav">
     <a href="#top" class="nav__brand" aria-label="Carpenza Interiors home">
-      <img class="nav__mono" src="assets/mark.png" alt="" width="44" height="40">
+      <img class="nav__mono" src="assets/mark.webp" alt="" width="44" height="40">
       <span class="nav__name">CARPENZA <em>Interiors</em></span>
     </a>
     <nav class="nav__links" id="navLinks" aria-label="Primary">
@@ -47,10 +47,14 @@
 
     <section class="hero">
       <div class="hero__slides" id="heroSlides">
-        <div class="hero__slide is-active" style="--img:url('assets/work/wave-ceiling-l.webp')"></div>
-        <div class="hero__slide" style="--img:url('assets/work/curved-black-kitchen-l.webp')"></div>
-        <div class="hero__slide" style="--img:url('assets/work/lit-arch-feature-wall-l.webp')"></div>
-        <div class="hero__slide" style="--img:url('assets/work/dark-marble-wardrobe-l.webp')"></div>
+        <img class="hero__slide is-active" src="assets/work/wave-ceiling-l.webp" alt="" width="960" height="1280" fetchpriority="high">
+        <img class="hero__slide" data-src="assets/work/curved-black-kitchen-l.webp" alt="" width="960" height="1280" decoding="async">
+        <img class="hero__slide" data-src="assets/work/lit-arch-feature-wall-l.webp" alt="" width="960" height="1280" decoding="async">
+        <img class="hero__slide" data-src="assets/work/dark-marble-wardrobe-l.webp" alt="" width="1280" height="960" decoding="async">
+      </div>
+        <div class="hero__slide" data-img="assets/work/curved-black-kitchen-l.webp"></div>
+        <div class="hero__slide" data-img="assets/work/lit-arch-feature-wall-l.webp"></div>
+        <div class="hero__slide" data-img="assets/work/dark-marble-wardrobe-l.webp"></div>
       </div>
       <div class="hero__veil"></div>
 
@@ -87,9 +91,9 @@
 
     <section class="intro section" id="intro">
       <div class="intro__media reveal">
-        <img src="assets/work/champagne-fluted-glass-l.webp" alt="Fluted glass kitchen cabinets with warm lighting" width="960" height="1280" loading="lazy">
+        <img src="assets/work/champagne-fluted-glass-l.webp" alt="Fluted glass kitchen cabinets with warm lighting" width="720" height="1280" loading="lazy" decoding="async">
         <div class="intro__badge">
-          <img src="assets/mark.png" alt="" width="54" height="49">
+          <img src="assets/mark.webp" alt="" width="54" height="49" loading="lazy" decoding="async">
           <span>Crafted<br>by hand</span>
         </div>
       </div>
@@ -112,7 +116,7 @@
       </header>
 
       <div class="services__list">
-        <article class="service reveal" style="--img:url('assets/work/fluted-partition-l.webp')">
+        <article class="service reveal" data-img="assets/work/fluted-partition-l.webp">
           <span class="service__num">01</span>
           <div class="service__body">
             <h3>Carpentry Work</h3>
@@ -122,7 +126,7 @@
           <span class="service__arrow">→</span>
         </article>
 
-        <article class="service reveal" style="--img:url('assets/work/curved-black-kitchen-l.webp')">
+        <article class="service reveal" data-img="assets/work/curved-black-kitchen-l.webp">
           <span class="service__num">02</span>
           <div class="service__body">
             <h3>Modular Kitchens</h3>
@@ -132,7 +136,7 @@
           <span class="service__arrow">→</span>
         </article>
 
-        <article class="service reveal" style="--img:url('assets/work/dark-marble-wardrobe-l.webp')">
+        <article class="service reveal" data-img="assets/work/dark-marble-wardrobe-l.webp">
           <span class="service__num">03</span>
           <div class="service__body">
             <h3>Wardrobes &amp; Storage</h3>
@@ -142,7 +146,7 @@
           <span class="service__arrow">→</span>
         </article>
 
-        <article class="service reveal" style="--img:url('assets/work/marble-copper-tv-panel-l.webp')">
+        <article class="service reveal" data-img="assets/work/marble-copper-tv-panel-l.webp">
           <span class="service__num">04</span>
           <div class="service__body">
             <h3>TV Units &amp; Wall Panels</h3>
@@ -152,7 +156,7 @@
           <span class="service__arrow">→</span>
         </article>
 
-        <article class="service reveal" style="--img:url('assets/work/wave-ceiling-l.webp')">
+        <article class="service reveal" data-img="assets/work/wave-ceiling-l.webp">
           <span class="service__num">05</span>
           <div class="service__body">
             <h3>False Ceiling &amp; Gypsum</h3>
@@ -162,7 +166,7 @@
           <span class="service__arrow">→</span>
         </article>
 
-        <article class="service reveal" style="--img:url('assets/work/sage-panelled-wall-l.webp')">
+        <article class="service reveal" data-img="assets/work/sage-panelled-wall-l.webp">
           <span class="service__num">06</span>
           <div class="service__body">
             <h3>Painting &amp; Finishing</h3>
@@ -241,7 +245,7 @@
     </section>
 
     <section class="band">
-      <div class="band__bg" style="--img:url('assets/work/curved-black-kitchen-wide-l.webp')"></div>
+      <div class="band__bg" data-img="assets/work/curved-black-kitchen-wide-l.webp"></div>
       <div class="band__content reveal">
         <h2>Let's build something <em>beautiful.</em></h2>
         <div class="hero__cta">
@@ -300,7 +304,7 @@
   </main>
 
   <footer class="footer">
-    <img src="assets/lockup.png" alt="Carpenza Interiors" class="footer__logo" width="1746" height="436">
+    <img src="assets/lockup.webp" alt="Carpenza Interiors" class="footer__logo" width="640" height="160" loading="lazy" decoding="async">
     <p class="footer__tag">Carpentry · Modular Kitchens · Wardrobes · TV Units · False Ceilings · Painting</p>
     <p class="footer__links">
       <a href="tel:+918722304278">87223 04278</a>
@@ -317,13 +321,13 @@
     <button type="button" class="lightbox__close" id="lbClose" aria-label="Close">×</button>
     <button type="button" class="lightbox__nav lightbox__prev" id="lbPrev" aria-label="Previous">‹</button>
     <figure>
-      <img id="lbImg" alt="">
+      <img id="lbImg" alt="" width="960" height="1280" decoding="async">
       <figcaption id="lbCap"></figcaption>
     </figure>
     <button type="button" class="lightbox__nav lightbox__next" id="lbNext" aria-label="Next">›</button>
   </div>
 
-  <div class="proj-peek" id="projPeek" aria-hidden="true"><img alt=""></div>
+  <div class="proj-peek" id="projPeek" aria-hidden="true"><img alt="" width="480" height="640" decoding="async"></div>
 
   <script src="script.js"></script>
 </body>
