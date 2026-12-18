@@ -11,14 +11,28 @@ const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* ---------- Background photos ---------- */
 // url() inside a custom property resolves against the stylesheet that uses it
 // (assets/), not the page, so make the inline --img paths absolute first.
+const setBgImg = (el, path) => {
+  if (path) el.style.setProperty("--img", `url("${new URL(path, location.href).href}")`);
+};
 $$("[style*='--img']").forEach(el => {
   const m = el.style.getPropertyValue("--img").match(/url\(['"]?([^'")]+)['"]?\)/);
-  if (m) el.style.setProperty("--img", `url("${new URL(m[1], location.href).href}")`);
+  if (m) setBgImg(el, m[1]);
 });
+const bgIo = new IntersectionObserver(entries => entries.forEach(e => {
+  if (!e.isIntersecting) return;
+  setBgImg(e.target, e.target.dataset.img);
+  delete e.target.dataset.img;
+  bgIo.unobserve(e.target);
+}), { rootMargin: "300px 0px" });
+$$("[data-img]").forEach(el => bgIo.observe(el));
 
 /* ---------- Loader ---------- */
+let loadDone = false;
 const finishLoad = () => {
-  $("#loader").classList.add("is-done");
+  if (loadDone) return;
+  loadDone = true;
+  const loader = $("#loader");
+  if (loader) loader.classList.add("is-done");
   document.body.classList.remove("is-loading");
   document.body.classList.add("is-ready");
 };
@@ -26,9 +40,13 @@ if (reducedMotion) {
   finishLoad();
 } else {
   document.body.classList.add("is-loading");
-  window.addEventListener("load", () => setTimeout(finishLoad, 900));
-  // Never trap visitors behind the loader if an image is slow
-  setTimeout(finishLoad, 3500);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", finishLoad, { once: true });
+  } else {
+    finishLoad();
+  }
+  // Hard cap so the loader never waits on images or videos
+  setTimeout(finishLoad, 1000);
 }
 
 $("#year").textContent = new Date().getFullYear();
@@ -91,11 +109,19 @@ if (wordmark) {
 const slides = $$(".hero__slide");
 const dots = $$("#heroDots button");
 let current = 0, timer;
+const loadSlide = slide => {
+  if (slide && slide.dataset.src && !slide.getAttribute("src")) {
+    slide.src = slide.dataset.src;
+    delete slide.dataset.src;
+  }
+};
 const show = i => {
   slides[current].classList.remove("is-active");
   dots[current].classList.remove("is-active");
   dots[current].setAttribute("aria-selected", "false");
   current = (i + slides.length) % slides.length;
+  loadSlide(slides[current]);
+  loadSlide(slides[(current + 1) % slides.length]);
   slides[current].classList.add("is-active");
   dots[current].setAttribute("aria-selected", "true");
   void dots[current].offsetWidth; // restart progress animation
@@ -103,9 +129,13 @@ const show = i => {
 };
 const play = () => {
   clearInterval(timer);
-  if (!reducedMotion) timer = setInterval(() => show(current + 1), 6000);
+  if (!reducedMotion) {
+    setTimeout(() => loadSlide(slides[1]), 2500);
+    timer = setInterval(() => show(current + 1), 6000);
+  }
 };
 dots.forEach((d, i) => {
+  d.addEventListener("pointerenter", () => loadSlide(slides[i]), { once: true });
   d.addEventListener("click", () => { show(i); play(); });
   d.addEventListener("keydown", e => {
     if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
@@ -181,7 +211,7 @@ function loadProjects() {
       projects = list;
       grid.innerHTML = projects.map((p, i) => `
   <figure class="card reveal" data-cat="${p.cat}" data-i="${i}" tabindex="0" role="button" aria-label="Open ${p.title}" style="aspect-ratio:${p.w}/${p.h}">
-    <img src="${img(p, "s")}" srcset="${img(p, "s")} ${Math.round(p.w / 2)}w, ${img(p, "l")} ${p.w}w" sizes="(max-width: 600px) 50vw, (max-width: 1080px) 33vw, 25vw" width="${p.w}" height="${p.h}" alt="${p.title}" loading="lazy">
+    <img src="${img(p, "s")}" width="${Math.round(p.w / 2)}" height="${Math.round(p.h / 2)}" alt="${p.title}" loading="lazy" decoding="async">
     <figcaption class="card__cap"><small>${LABELS[p.cat] || p.cat}</small><h3>${p.title}</h3></figcaption>
   </figure>`).join("");
       moreBtn.textContent = `Show all ${projects.length} projects`;
@@ -216,6 +246,8 @@ const openLb = i => {
   lbIndex = i;
   const p = projects[i];
   if (!p) return;
+  lbImg.width = p.w;
+  lbImg.height = p.h;
   lbImg.src = img(p, "l");
   lbImg.alt = p.title;
   lbCap.textContent = `${p.title} · ${LABELS[p.cat] || p.cat}`;
@@ -328,9 +360,12 @@ if (matchMedia("(hover: hover) and (pointer: fine)").matches && !reducedMotion) 
   if (isTouch) { peek.style.display = "none"; return; }
 
   let curImg = "";
-  const show = (imgSrc, x, y) => {
+  const show = (p, x, y) => {
+    const imgSrc = img(p, "s");
     if (imgSrc !== curImg) {
       curImg = imgSrc;
+      peek.firstElementChild.width = Math.round(p.w / 2);
+      peek.firstElementChild.height = Math.round(p.h / 2);
       peek.firstElementChild.src = imgSrc;
     }
     const clampedX = Math.max(110, Math.min(window.innerWidth - 110, x));
@@ -348,7 +383,7 @@ if (matchMedia("(hover: hover) and (pointer: fine)").matches && !reducedMotion) 
       if (!card) { hide(); return; }
       const p = projects[+card.dataset.i];
       if (!p) { hide(); return; }
-      show(img(p, "s"), e.clientX, e.clientY);
+      show(p, e.clientX, e.clientY);
     });
     gridEl.addEventListener("mouseleave", hide);
     gridEl.addEventListener("focusin", e => {
@@ -357,7 +392,7 @@ if (matchMedia("(hover: hover) and (pointer: fine)").matches && !reducedMotion) 
       const p = projects[+card.dataset.i];
       if (!p) return;
       const r = card.getBoundingClientRect();
-      show(img(p, "s"), r.left + r.width / 2, r.top);
+      show(p, r.left + r.width / 2, r.top);
     });
     gridEl.addEventListener("focusout", e => {
       if (!gridEl.contains(e.relatedTarget)) hide();

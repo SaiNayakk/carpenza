@@ -18,29 +18,40 @@ try {
 }
 
 for (const [name, doc] of [["index.html", html], ["404.html", notFound]]) {
-  for (const [, ref] of [...doc.matchAll(/(?:src|href|poster)="([^"#:]+)"|url\('([^']+)'\)/g)].map(m => [m[0], m[1] || m[2]])) {
+  for (const [, ref] of [...doc.matchAll(/(?:src|href|poster|data-src|data-img)="([^"#:]+)"|url\('([^']+)'\)/g)].map(m => [m[0], m[1] || m[2]])) {
     if (ref === "./" || ref === "/carpenza/") continue; // home link and the 404 page's <base>
     if (!existsSync(join("src", ref))) problems.push(`${name}: missing file: ${ref}`);
   }
 }
 
 const SITE_ORIGIN = "https://sainayakk.github.io/carpenza/";
-const ogImage = html.match(/<meta\s+property="og:image"\s+content="([^"]+)"/)?.[1];
-if (!ogImage) {
-  problems.push("index.html: missing og:image meta tag");
-} else if (ogImage.startsWith(SITE_ORIGIN)) {
-  const ogPath = ogImage.slice(SITE_ORIGIN.length);
-  if (!existsSync(join("src", ogPath))) problems.push(`og:image file missing: ${ogPath}`);
-} else {
-  problems.push(`og:image must be an absolute URL under ${SITE_ORIGIN}`);
-}
+const checkSiteUrl = (label, url) => {
+  if (!url) {
+    problems.push(`index.html: missing ${label}`);
+  } else if (url.startsWith(SITE_ORIGIN)) {
+    const rel = url.slice(SITE_ORIGIN.length);
+    if (rel && !existsSync(join("src", rel))) problems.push(`${label} file missing: ${rel}`);
+  } else {
+    problems.push(`${label} must be an absolute URL under ${SITE_ORIGIN}`);
+  }
+};
+
+checkSiteUrl("og:image", html.match(/<meta\s+property="og:image"\s+content="([^"]+)"/)?.[1]);
+checkSiteUrl("twitter:image", html.match(/<meta\s+name="twitter:image"\s+content="([^"]+)"/)?.[1]);
 
 const ldMatches = [...html.matchAll(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
 if (!ldMatches.length) {
   problems.push("index.html: missing application/ld+json script");
 } else {
   for (const [, raw] of ldMatches) {
-    try { JSON.parse(raw); } catch (e) { problems.push(`invalid JSON-LD: ${e.message}`); }
+    try {
+      const ld = JSON.parse(raw);
+      for (const field of ["logo", "image"]) {
+        if (ld[field]) checkSiteUrl(`JSON-LD ${field}`, ld[field]);
+      }
+    } catch (e) {
+      problems.push(`invalid JSON-LD: ${e.message}`);
+    }
   }
 }
 

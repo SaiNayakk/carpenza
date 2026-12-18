@@ -1,6 +1,6 @@
 """Generates the 1200x630 Open Graph share image at src/assets/og.jpg.
 
-Composites src/assets/lockup.png over a darkened crop of an existing project
+Composites src/assets/lockup.webp over a darkened crop of an existing project
 photo (src/assets/work/dark-marble-wardrobe-l.webp).
 
 Usage: python scripts/og.py
@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageOps
 
 ASSETS = os.path.join(os.path.dirname(__file__), "..", "src", "assets")
 BG_PHOTO = os.path.join(ASSETS, "work", "dark-marble-wardrobe-l.webp")
-LOCKUP = os.path.join(ASSETS, "lockup.png")
+LOCKUP = os.path.join(ASSETS, "lockup.webp")
 OUT = os.path.join(ASSETS, "og.jpg")
 SIZE = (1200, 630)
 
@@ -27,9 +27,12 @@ def build_og():
     canvas = Image.alpha_composite(bg.convert("RGBA"), overlay)
 
     lockup = Image.open(LOCKUP).convert("RGBA")
-    target_w = 840
-    target_h = round(lockup.height * (target_w / lockup.width))
-    lockup = lockup.resize((target_w, target_h), Image.LANCZOS)
+    target_w = min(640, lockup.width)
+    if target_w != lockup.width:
+        target_h = round(lockup.height * (target_w / lockup.width))
+        lockup = lockup.resize((target_w, target_h), Image.LANCZOS)
+    else:
+        target_h = lockup.height
 
     x = (SIZE[0] - target_w) // 2
     y = (SIZE[1] - target_h) // 2
