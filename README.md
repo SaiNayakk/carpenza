@@ -23,6 +23,8 @@ them from `../architect-portfolio/media-inbox` (or `MEDIA_IN`) and writes:
 - `src/assets/video/*.mp4` (silent, 540 px wide) with a poster frame
 - `src/assets/mark.png`, `lockup.png` and `icon.png`, cut from the banner
 
+`scripts/og.py` (needs Pillow) generates the 1200x630 share image `src/assets/og.jpg` from `src/assets/work/dark-marble-wardrobe-l.webp` and `src/assets/lockup.png`.
+
 To add or drop a photo, edit the `PHOTOS` table in `scripts/media.py` (number in the inbox, slug,
 category, title, and any areas to blur) and run `npm run media`. Re-encoding drops all EXIF and GPS
 data. Before adding a photo, check it for people, house or flat numbers, name plates, client logos

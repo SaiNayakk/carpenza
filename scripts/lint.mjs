@@ -7,6 +7,7 @@ import { join } from "node:path";
 
 const problems = [];
 const html = readFileSync("src/index.html", "utf8");
+const notFound = readFileSync("src/404.html", "utf8");
 const css = readFileSync("src/styles.css", "utf8");
 const js = readFileSync("src/script.js", "utf8");
 
@@ -16,9 +17,34 @@ try {
   problems.push(`script.js does not parse:\n${e.stderr}`);
 }
 
-for (const [, ref] of [...html.matchAll(/(?:src|href|poster)="([^"#:]+)"|url\('([^']+)'\)/g)].map(m => [m[0], m[1] || m[2]])) {
-  if (!existsSync(join("src", ref))) problems.push(`missing file: ${ref}`);
+for (const [name, doc] of [["index.html", html], ["404.html", notFound]]) {
+  for (const [, ref] of [...doc.matchAll(/(?:src|href|poster)="([^"#:]+)"|url\('([^']+)'\)/g)].map(m => [m[0], m[1] || m[2]])) {
+    if (ref === "./") continue;
+    if (!existsSync(join("src", ref))) problems.push(`${name}: missing file: ${ref}`);
+  }
 }
+
+const SITE_ORIGIN = "https://sainayakk.github.io/carpenza/";
+const ogImage = html.match(/<meta\s+property="og:image"\s+content="([^"]+)"/)?.[1];
+if (!ogImage) {
+  problems.push("index.html: missing og:image meta tag");
+} else if (ogImage.startsWith(SITE_ORIGIN)) {
+  const ogPath = ogImage.slice(SITE_ORIGIN.length);
+  if (!existsSync(join("src", ogPath))) problems.push(`og:image file missing: ${ogPath}`);
+} else {
+  problems.push(`og:image must be an absolute URL under ${SITE_ORIGIN}`);
+}
+
+const ldMatches = [...html.matchAll(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+if (!ldMatches.length) {
+  problems.push("index.html: missing application/ld+json script");
+} else {
+  for (const [, raw] of ldMatches) {
+    try { JSON.parse(raw); } catch (e) { problems.push(`invalid JSON-LD: ${e.message}`); }
+  }
+}
+
+if (!existsSync("src/sitemap.xml")) problems.push("missing file: src/sitemap.xml");
 
 const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]));
 for (const [, id] of html.matchAll(/href="#([^"]+)"/g)) {
@@ -29,20 +55,20 @@ for (const [, id] of js.matchAll(/\$\("#([\w-]+)"\)/g)) {
 }
 
 // Visitors read em/en dashes as a sign of machine-written copy; keep them out.
-for (const [name, text] of [["index.html", html], ["styles.css", css], ["script.js", js]]) {
+for (const [name, text] of [["index.html", html], ["404.html", notFound], ["styles.css", css], ["script.js", js]]) {
   text.split("\n").forEach((line, i) => {
     if (/[–—]/.test(line)) problems.push(`${name}:${i + 1} has an em/en dash`);
   });
 }
 
-const allowed = ["fonts.googleapis.com", "fonts.gstatic.com", "wa.me", "www.w3.org"];
+const allowed = ["fonts.googleapis.com", "fonts.gstatic.com", "wa.me", "www.w3.org", "sainayakk.github.io", "schema.org"];
 
 // every photo the gallery lists has both sizes
 const photos = JSON.parse(readFileSync("src/assets/work/photos.json", "utf8"));
 for (const p of photos) for (const size of ["s", "l"]) {
   if (!existsSync(`src/assets/work/${p.slug}-${size}.webp`)) problems.push(`missing photo: ${p.slug}-${size}.webp`);
 }
-for (const [, host] of (html + css + js).matchAll(/https?:\/\/([^/"'`\s)]+)/g)) {
+for (const [, host] of (html + notFound + css + js).matchAll(/https?:\/\/([^/"'`\s)]+)/g)) {
   if (!allowed.includes(host)) problems.push(`unexpected external host: ${host}`);
 }
 
