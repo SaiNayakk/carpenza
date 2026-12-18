@@ -13,8 +13,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;500&display=swap" rel="stylesheet">
 <style>
   :root {
-    --paper: #f3efe8; --paper-2: #ebe5db; --ink: #1d1b18; --muted: #6f685e; --line: #d8d0c3;
-    --accent: #8a6a3b;
+    --paper: #f3efe8; --paper-2: #ebe5db; --ink: #1d1b18; --muted: #635c53; --line: #d8d0c3;
+    --accent: #75582e;
     --serif: "Instrument Serif", Georgia, serif; --sans: "Inter", system-ui, sans-serif;
     --pad: clamp(16px, 5vw, 72px); --ease: cubic-bezier(.2, .7, .2, 1);
   }
@@ -26,6 +26,14 @@
   button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
   button, a, [role="button"] { touch-action: manipulation; }
   em { font-style: italic; }
+  :is(a, button, [tabindex], [role="button"], [role="tab"]):focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .skip-link {
+    position: fixed; left: 16px; top: 16px; z-index: 300;
+    padding: 12px 18px; background: var(--ink); color: var(--paper); border: 2px solid var(--paper);
+    font: 500 12px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase;
+    transform: translateY(-200%); opacity: 0; pointer-events: none;
+  }
+  .skip-link:focus, .skip-link:focus-visible { transform: translateY(0); opacity: 1; pointer-events: auto; outline: 2px solid var(--ink); outline-offset: 3px; }
   .label { font: 500 11px/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
   .serif { font-family: var(--serif); font-weight: 400; }
 
@@ -78,9 +86,10 @@
   .btn--solid { background: var(--ink); color: var(--paper); }
   @media (hover: hover) { .btn:hover { background: var(--ink); color: var(--paper); } .btn--solid:hover { background: var(--accent); border-color: var(--accent); } }
   .hero__img { margin: 0 calc(var(--pad) * -1); position: relative; overflow: hidden; height: min(78vh, 760px); }
+  .hero__img::after { content: ""; position: absolute; inset: auto 0 0; height: 120px; background: linear-gradient(0deg, rgba(29,27,24,.72), transparent); pointer-events: none; }
   .hero__img img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; transform: scale(1.06); transition: transform 1.6s var(--ease); }
   .hero__img.is-in img { transform: none; }
-  .hero__img figcaption { position: absolute; left: var(--pad); bottom: 20px; color: #fff; font-size: 13px; text-shadow: 0 1px 12px rgba(0,0,0,.4); }
+  .hero__img figcaption { position: absolute; left: var(--pad); bottom: 20px; z-index: 1; color: #fff; font-size: 13px; text-shadow: 0 1px 12px rgba(0,0,0,.4); }
 
   .section { padding: clamp(72px, 11vw, 150px) var(--pad); }
   .head { display: grid; grid-template-columns: 220px 1fr; gap: 24px; margin-bottom: clamp(36px, 5vw, 64px); align-items: baseline; }
@@ -155,6 +164,7 @@
 
   /* contact */
   .contact { background: var(--ink); color: var(--paper); }
+  .contact :is(a, button):focus-visible, footer :is(a, button):focus-visible { outline-color: var(--paper); }
   .contact .label { color: #a59c8f; }
   .contact h2 { font: 400 clamp(44px, 8vw, 128px)/.95 var(--serif); margin: 18px 0 clamp(36px, 5vw, 64px); letter-spacing: -.02em; }
   .contact h2 em { color: #c9a96e; }
@@ -207,17 +217,18 @@
     .steps, .phones { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
-    * { transition: none !important; }
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     html { scroll-behavior: auto; }
     .rv { opacity: 1; transform: none; }
     .hero__img img { transform: none; }
   }
 </style>
 </head>
-<body>
+<body id="top">
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="nav" id="nav">
   <a class="brand" href="#top"><img src="../../assets/mark.webp" alt="" width="44" height="40"><span>Carpenza</span></a>
-  <ul><li><a href="#work">Work</a></li><li><a href="#services">Services</a></li><li><a href="#index">Index</a></li><li><a href="#films">Films</a></li><li><a href="#contact">Contact</a></li></ul>
+  <nav aria-label="Primary"><ul><li><a href="#work">Work</a></li><li><a href="#services">Services</a></li><li><a href="#index">Index</a></li><li><a href="#films">Films</a></li><li><a href="#contact">Contact</a></li></ul></nav>
   <div class="nav__right">
     <a class="nav__call" href="tel:+918722304278">87223 04278</a>
     <button class="nav__toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><span></span><span></span></button>
@@ -230,13 +241,15 @@
         <span class="label">Menu</span>
         <button class="mnav__close" id="mnavClose" type="button" aria-label="Close menu">Close</button>
       </div>
-      <ul class="mnav__links">
-        <li><a href="#work">Work</a></li>
-        <li><a href="#services">Services</a></li>
-        <li><a href="#index">Index</a></li>
-        <li><a href="#films">Films</a></li>
-        <li><a href="#contact">Contact</a></li>
-      </ul>
+      <nav aria-label="Mobile menu">
+        <ul class="mnav__links">
+          <li><a href="#work">Work</a></li>
+          <li><a href="#services">Services</a></li>
+          <li><a href="#index">Index</a></li>
+          <li><a href="#films">Films</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
     </div>
     <div class="mnav__foot">
       <a href="tel:+918722304278">87223 04278</a>
@@ -245,7 +258,7 @@
   </div>
 </div>
 
-<main id="top">
+<main id="main" tabindex="-1">
   <section class="hero">
     <div class="hero__wordmark rv" aria-hidden="true">Carpenza</div>
     <p class="label rv">Carpenza Interiors</p>
@@ -327,9 +340,9 @@
   <section class="section services" id="films">
     <div class="head"><p class="label">Films</p><h2 class="rv">Walk through.</h2></div>
     <div class="films">
-      <figure class="rv"><div class="film__wrap"><video src="../../assets/video/walkthrough-kitchen.mp4" poster="../../assets/video/walkthrough-kitchen.webp" muted loop playsinline preload="none"></video><span class="film__play" aria-hidden="true"></span></div><figcaption>Kitchen and dining</figcaption></figure>
-      <figure class="rv"><div class="film__wrap"><video src="../../assets/video/walkthrough-bedroom.mp4" poster="../../assets/video/walkthrough-bedroom.webp" muted loop playsinline preload="none"></video><span class="film__play" aria-hidden="true"></span></div><figcaption>Bedroom</figcaption></figure>
-      <figure class="rv"><div class="film__wrap"><video src="../../assets/video/walkthrough-home.mp4" poster="../../assets/video/walkthrough-home.webp" muted loop playsinline preload="none"></video><span class="film__play" aria-hidden="true"></span></div><figcaption>Bedrooms and wardrobes</figcaption></figure>
+      <figure class="rv"><div class="film__wrap" tabindex="0" role="button" aria-pressed="false" aria-label="Play walkthrough: Kitchen and dining"><video src="../../assets/video/walkthrough-kitchen.mp4" poster="../../assets/video/walkthrough-kitchen.webp" muted loop playsinline preload="none" aria-label="Walkthrough of a finished kitchen"></video><span class="film__play" aria-hidden="true"></span></div><figcaption>Kitchen and dining</figcaption></figure>
+      <figure class="rv"><div class="film__wrap" tabindex="0" role="button" aria-pressed="false" aria-label="Play walkthrough: Bedroom"><video src="../../assets/video/walkthrough-bedroom.mp4" poster="../../assets/video/walkthrough-bedroom.webp" muted loop playsinline preload="none" aria-label="Walkthrough of a finished bedroom"></video><span class="film__play" aria-hidden="true"></span></div><figcaption>Bedroom</figcaption></figure>
+      <figure class="rv"><div class="film__wrap" tabindex="0" role="button" aria-pressed="false" aria-label="Play walkthrough: Bedrooms and wardrobes"><video src="../../assets/video/walkthrough-home.mp4" poster="../../assets/video/walkthrough-home.webp" muted loop playsinline preload="none" aria-label="Walkthrough of finished bedrooms and wardrobes"></video><span class="film__play" aria-hidden="true"></span></div><figcaption>Bedrooms and wardrobes</figcaption></figure>
     </div>
   </section>
 
@@ -374,9 +387,10 @@ $("#y").textContent = new Date().getFullYear();
 addEventListener("scroll", () => $("#nav").classList.toggle("is-scrolled", scrollY > 10), { passive: true });
 
 const trapFocus = (e, els) => {
-  const list = els.filter(el => el && !el.disabled && el.offsetParent !== null);
+  const list = els.filter(el => el && !el.disabled && el.getClientRects().length > 0);
   if (!list.length) return;
   const first = list[0], last = list[list.length - 1];
+  if (!list.includes(document.activeElement)) { e.preventDefault(); first.focus(); return; }
   if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
   else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
 };
@@ -423,10 +437,12 @@ const vio = new IntersectionObserver(es => es.forEach(e => {
 $$("video").forEach(v => {
   const wrap = v.closest(".film__wrap");
   if (wrap) {
-    v.addEventListener("play", () => wrap.classList.add("is-playing"));
-    v.addEventListener("pause", () => wrap.classList.remove("is-playing"));
-    v.addEventListener("ended", () => wrap.classList.remove("is-playing"));
-    wrap.addEventListener("click", () => { if (v.paused) v.play().catch(() => {}); else v.pause(); });
+    const toggleVideo = () => { if (v.paused) v.play().catch(() => {}); else v.pause(); };
+    v.addEventListener("play", () => { wrap.classList.add("is-playing"); wrap.setAttribute("aria-pressed", "true"); });
+    v.addEventListener("pause", () => { wrap.classList.remove("is-playing"); wrap.setAttribute("aria-pressed", "false"); });
+    v.addEventListener("ended", () => { wrap.classList.remove("is-playing"); wrap.setAttribute("aria-pressed", "false"); });
+    wrap.addEventListener("click", toggleVideo);
+    wrap.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleVideo(); } });
   }
   vio.observe(v);
 });

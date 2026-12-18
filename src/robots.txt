@@ -1,2 +1,5 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://sainayakk.github.io/carpenza/sitemap.xml
+

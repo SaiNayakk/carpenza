@@ -114,6 +114,7 @@ test("right-sized WebP logos and PNG favicons are shipped and referenced", () =>
 
   const docs = [
     ["noir", html],
+    ["404", readFileSync("dist/404.html", "utf8")],
     ["designs", readFileSync("dist/designs/index.html", "utf8")],
     ["atelier", readFileSync("dist/designs/atelier/index.html", "utf8")],
     ["monolith", readFileSync("dist/designs/monolith/index.html", "utf8")],
@@ -128,6 +129,7 @@ test("right-sized WebP logos and PNG favicons are shipped and referenced", () =>
 test("images have explicit dimensions, lazy-loading below fold, and fetchpriority=high on hero LCP", () => {
   const docs = [
     ["noir", html],
+    ["404", readFileSync("dist/404.html", "utf8")],
     ["designs", readFileSync("dist/designs/index.html", "utf8")],
     ["atelier", readFileSync("dist/designs/atelier/index.html", "utf8")],
     ["monolith", readFileSync("dist/designs/monolith/index.html", "utf8")],
@@ -140,7 +142,7 @@ test("images have explicit dimensions, lazy-loading below fold, and fetchpriorit
     }
   }
 
-  for (const [name, doc] of docs.filter(([n]) => n !== "designs")) {
+  for (const [name, doc] of docs.filter(([n]) => n !== "designs" && n !== "404")) {
     const heroImg = doc.match(/<img\b[^>]*fetchpriority="high"[^>]*>/);
     assert.ok(heroImg, `${name} missing hero fetchpriority="high" img`);
     assert.doesNotMatch(heroImg[0], /loading="lazy"/, `${name} hero LCP img must not be lazy`);
@@ -238,4 +240,106 @@ test("Google Fonts links use display=swap and trim unused weights", () => {
   assert.match(html, /Cormorant\+Garamond:ital,wght@0,300;0,400;1,300&family=Montserrat:wght@300;400;500&display=swap/);
   assert.match(atelier, /Instrument\+Serif:ital@0;1&family=Inter:wght@300;500&display=swap/);
   assert.match(monolith, /Archivo:wght@400;700&family=Barlow\+Condensed:wght@600;700;800&family=IBM\+Plex\+Mono:wght@400;500&display=swap/);
+});
+
+test("skip link, mobile menu aria-expanded, landmarks, and reduced motion across designs", () => {
+  const css = readFileSync("src/styles.css", "utf8");
+  const atelier = readFileSync("dist/designs/atelier/index.html", "utf8");
+  const monolith = readFileSync("dist/designs/monolith/index.html", "utf8");
+
+  for (const [name, doc, styleAndScript] of [
+    ["noir", html, css + js],
+    ["atelier", atelier, atelier],
+    ["monolith", monolith, monolith],
+  ]) {
+    // Skip link appears before header and targets <main id="main">
+    const skipIdx = doc.indexOf('class="skip-link"');
+    const headerIdx = doc.indexOf("<header");
+    assert.ok(skipIdx > -1 && skipIdx < headerIdx, `${name} skip link must precede header`);
+    assert.match(doc, /<a class="skip-link" href="#main">Skip to content<\/a>/, `${name} skip link markup`);
+    assert.match(doc, /<main id="main"/, `${name} main landmark target`);
+
+    // Landmarks and single h1
+    assert.match(doc, /<header\b/, `${name} header landmark`);
+    assert.match(doc, /<nav\b/, `${name} nav landmark`);
+    assert.match(doc, /<footer\b/, `${name} footer landmark`);
+    assert.equal((doc.match(/<h1\b/g) || []).length, 1, `${name} single h1`);
+
+    // Mobile menu toggle aria-expanded and Escape/focus restoration
+    assert.match(doc, /id="navToggle"[^>]*aria-expanded="false"/, `${name} toggle aria-expanded`);
+    assert.match(styleAndScript, /aria-expanded/, `${name} toggles aria-expanded`);
+    assert.match(styleAndScript, /e\.key === "Escape"/, `${name} Escape closes menu/lightbox`);
+
+    // Focus-visible and reduced-motion styles
+    assert.match(styleAndScript, /:focus-visible/, `${name} missing :focus-visible`);
+    assert.match(styleAndScript, /@media \(prefers-reduced-motion: reduce\)/, `${name} missing prefers-reduced-motion`);
+  }
+
+  // Custom cursor hidden under pointer: coarse and prefers-reduced-motion
+  assert.match(css, /\(pointer: coarse\),\s*\(prefers-reduced-motion: reduce\)\s*\{\s*\.cursor\s*\{\s*display:\s*none;/, "noir cursor hidden for coarse pointer and reduced motion");
+  assert.match(js, /pointer: fine\)"\)\.matches && !reducedMotion/, "noir cursor loop skips reduced motion");
+  assert.doesNotMatch(js, /<h4>/, "noir gallery cards should not skip h3 to h4");
+});
+
+test("quote form has programmatic labels, required cues, aria-describedby errors, and status announcement", () => {
+  for (const id of ["f-name", "f-phone", "f-service", "f-msg"]) {
+    assert.match(html, new RegExp(`id="${id}"`), `missing field #${id}`);
+    assert.match(html, new RegExp(`<label for="${id}">`), `missing <label for="${id}">`);
+  }
+  for (const id of ["f-name", "f-phone", "f-service"]) {
+    assert.match(html, new RegExp(`id="${id}"[^>]*required[^>]*aria-required="true"[^>]*aria-describedby="${id}-err"`), `missing required/aria-describedby on #${id}`);
+    assert.match(html, new RegExp(`id="${id}-err"`), `missing error container #${id}-err`);
+  }
+  assert.match(html, /id="formMsg"[^>]*role="status"[^>]*aria-live="polite"/, "formMsg missing polite live region");
+  assert.match(js, /aria-invalid/, "script missing aria-invalid handling");
+  assert.match(js, /firstBad\.focus\(\)/, "script missing focus move to first invalid field");
+});
+
+test("SEO metadata, og:image, JSON-LD, sitemap.xml and 404.html are built into dist", () => {
+  const origin = "https://sainayakk.github.io/carpenza/";
+  assert.match(html, new RegExp(`<link rel="canonical" href="${origin}">`));
+  assert.match(html, /<meta property="og:type" content="website">/);
+  assert.match(html, new RegExp(`<meta property="og:url" content="${origin}">`));
+  assert.match(html, /<meta property="og:site_name" content="Carpenza Interiors">/);
+  assert.match(html, /<meta property="og:locale" content="en_IN">/);
+  assert.match(html, /<meta property="og:image:width" content="1200">/);
+  assert.match(html, /<meta property="og:image:height" content="630">/);
+  assert.match(html, /<meta property="og:image:alt" content="[^"]+">/);
+  assert.match(html, /<meta name="twitter:card" content="summary_large_image">/);
+  assert.match(html, /<meta name="twitter:title" content="[^"]+">/);
+  assert.match(html, /<meta name="twitter:description" content="[^"]+">/);
+
+  const ogImage = html.match(/<meta property="og:image" content="([^"]+)">/)?.[1];
+  assert.ok(ogImage && ogImage.startsWith(origin), "og:image absolute URL");
+  assert.equal(html.match(/<meta name="twitter:image" content="([^"]+)">/)?.[1], ogImage);
+  assert.ok(existsSync("dist/" + ogImage.slice(origin.length)), "og:image exists in dist");
+
+  const ldRaw = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
+  assert.ok(ldRaw, "JSON-LD script missing");
+  const ld = JSON.parse(ldRaw);
+  assert.equal(ld["@type"], "HomeAndConstructionBusiness");
+  assert.equal(ld.name, "Carpenza Interiors");
+  assert.equal(ld.url, origin);
+  assert.deepEqual(ld.telephone, ["+91 87223 04278", "+91 87229 32746"]);
+  assert.equal(ld.areaServed, undefined, "areaServed should not be invented");
+  for (const field of ["logo", "image"]) {
+    assert.ok(ld[field] && ld[field].startsWith(origin), `JSON-LD ${field} under origin`);
+    assert.ok(existsSync("dist/" + ld[field].slice(origin.length)), `JSON-LD ${field} exists in dist`);
+  }
+
+  assert.ok(existsSync("dist/sitemap.xml"), "dist/sitemap.xml missing");
+  const sitemap = readFileSync("dist/sitemap.xml", "utf8");
+  assert.match(sitemap, new RegExp(`<loc>${origin}</loc>`));
+  const robots = readFileSync("dist/robots.txt", "utf8");
+  assert.match(robots, new RegExp(`Sitemap:\\s*${origin}sitemap\\.xml`));
+
+  assert.ok(existsSync("dist/404.html"), "dist/404.html missing");
+  const notFound = readFileSync("dist/404.html", "utf8");
+  const cssRef = notFound.match(/href="(assets\/styles\.[0-9a-f]{10}\.css)"/)?.[1];
+  assert.ok(cssRef && existsSync("dist/" + cssRef), "404.html hashed stylesheet exists in dist");
+  assert.match(notFound, /href="\.\/"/, "404.html links back home");
+  // Pages serves 404.html at the missing URL, so relative links need a fixed base
+  assert.match(notFound, /<base href="\/carpenza\/">/, "404.html pins relative links to the site root");
+  assert.match(notFound, /tel:\+918722304278/, "404.html includes phone number");
+  assert.doesNotMatch(notFound, /[–—]/, "404.html has an em/en dash");
 });
