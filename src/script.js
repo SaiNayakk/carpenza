@@ -147,7 +147,16 @@ dots.forEach((d, i) => {
     }
   });
 });
-play();
+
+/* ---------- Pause what nobody can see ---------- */
+// Endless animations keep the browser producing frames even when scrolled away
+const pauseIo = new IntersectionObserver(entries => entries.forEach(e => {
+  e.target.classList.toggle("is-offscreen", !e.isIntersecting);
+  if (!e.target.matches(".hero")) return;
+  if (e.isIntersecting) play();
+  else clearInterval(timer);
+}));
+$$(".hero, .marquee").forEach(el => pauseIo.observe(el));
 
 /* ---------- Scroll reveal ---------- */
 const io = new IntersectionObserver(entries => {
