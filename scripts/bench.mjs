@@ -159,15 +159,19 @@ async function measureRun(url) {
     m.browser = new Map(processInfo.map(x => [x.id, x.cpuTime]));
     return m;
   };
+  // work() returns how many frames or moves it made: a busy machine changes how
+  // many fit in a second, so moving phases are reported per step, idle per second
   const phase = async (name, work) => {
     if (!ONLY.test(name)) return;
     const a = await read(), t = Date.now();
-    await work();
-    const b = await read(), sec = (Date.now() - t) / 1000;
-    out[`${name}: main-thread CPU ms/s`] = (b.TaskDuration - a.TaskDuration) * 1000 / sec;
-    out[`${name}: whole-browser CPU ms/s`] = [...b.browser].reduce((n, [pid, cpu]) => n + cpu - (a.browser.get(pid) || 0), 0) * 1000 / sec;
-    out[`${name}: layouts/s`] = (b.LayoutCount - a.LayoutCount) / sec;
-    out[`${name}: style recalcs/s`] = (b.RecalcStyleCount - a.RecalcStyleCount) / sec;
+    const steps = await work();
+    const b = await read(), n = steps || (Date.now() - t) / 1000;
+    const per = steps ? "step" : "s";
+    const browser = [...b.browser].reduce((sum, [pid, cpu]) => sum + cpu - (a.browser.get(pid) || 0), 0);
+    out[`${name}: main-thread CPU ms/${per}`] = (b.TaskDuration - a.TaskDuration) * 1000 / n;
+    out[`${name}: whole-browser CPU ms/${per}`] = browser * 1000 / n;
+    out[`${name}: layouts/${per}`] = (b.LayoutCount - a.LayoutCount) / n;
+    out[`${name}: style recalcs/${per}`] = (b.RecalcStyleCount - a.RecalcStyleCount) / n;
   };
   const show = async selector => {
     await evaluate(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({ behavior: "instant" })`);
@@ -175,8 +179,7 @@ async function measureRun(url) {
   };
   await sleep(2500); // entrance animations finish
   await phase("idle, top", () => sleep(2000));
-  let frames, t0 = Date.now();
-  await phase("scrolling", async () => { frames = await evaluate(`new Promise(done => {
+  await phase("scrolling", () => evaluate(`new Promise(done => {
     document.documentElement.style.scrollBehavior = "auto";
     const end = document.body.scrollHeight - innerHeight, t0 = performance.now();
     let n = 0;
@@ -186,16 +189,16 @@ async function measureRun(url) {
       scrollTo(0, end * k);
       k < 1 ? requestAnimationFrame(f) : done(n);
     })();
-  })`); });
-  if (frames) out["scrolling: frames/s"] = frames * 1000 / (Date.now() - t0);
+  })`));
   await show("#contact");
   await phase("idle, contact", () => sleep(1500));
   await show("#work");
   await phase("mouse, gallery", async () => {
-    for (let i = 0; i < 90; i++) {
-      s("Input.dispatchMouseEvent", { type: "mouseMoved", x: 200 + i * 11, y: 500 + Math.sin(i / 9) * 150 });
-      await sleep(16);
+    const moves = 60;
+    for (let i = 0; i < moves; i++) {
+      await s("Input.dispatchMouseEvent", { type: "mouseMoved", x: 200 + i * 16, y: 500 + Math.sin(i / 6) * 150 });
     }
+    return moves;
   });
   await close();
   return out;
