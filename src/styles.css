@@ -418,7 +418,7 @@ body.is-ready .hero__title .line > span { transform: none; }
   transition: transform .4s var(--ease);
 }
 .wa:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 3px; box-shadow: 0 0 0 5px var(--bg), 0 10px 30px rgba(0,0,0,.5); }
-.wa::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--gold); animation: ping 2.4s var(--ease) infinite; }
+.wa::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--gold); animation: ping 2.4s var(--ease) 3 both; }
 @media (hover: hover) and (pointer: fine) {
   .wa:hover { transform: scale(1.08); }
 }

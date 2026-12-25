@@ -1,6 +1,6 @@
 // Compares builds of the site in headless Chrome. No dependencies.
 //
-//   node scripts/bench.mjs load|run name=dir [name=dir ...]   (RUNS=n, PAGE=path)
+//   node scripts/bench.mjs load|run name=dir [name=dir ...]   (RUNS=n, PAGE=path, ONLY=idle)
 //
 // run:  main-thread CPU, layouts and style recalcs while the page sits idle,
 //       scrolls, and has the mouse moving over the gallery. CPU is thread time,
@@ -11,7 +11,8 @@
 // it (photos, videos) is read from src/, so a version can be saved with
 //   git archive REF src/index.html src/styles.css src/script.js
 //
-// Builds take turns within each round and the median is reported.
+// Builds take turns within each round and the median is reported. No new round
+// starts after BUDGET seconds (60), so a busy machine gives fewer runs, not a hang.
 import { spawn } from "node:child_process";
 import { createReadStream, existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
 import { createServer } from "node:http";
@@ -26,7 +27,9 @@ if (!["load", "run"].includes(mode) || !builds.length) {
   process.exit(1);
 }
 const RUNS = Number(process.env.RUNS || 5);
+const BUDGET = Number(process.env.BUDGET || 60) * 1000;
 const PAGE = process.env.PAGE || "";
+const ONLY = new RegExp(process.env.ONLY || "");
 const CHROME = process.env.CHROME || [
   "C:/Program Files/Google/Chrome/Application/chrome.exe",
   "/usr/bin/google-chrome",
@@ -65,6 +68,7 @@ const chrome = spawn(CHROME, [
   "--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run",
   "--disable-extensions", "--disable-background-networking", "--window-size=1440,900", "about:blank",
 ], { stdio: ["ignore", "ignore", "pipe"] });
+for (const sig of ["SIGINT", "SIGTERM"]) process.on(sig, () => { chrome.kill(); process.exit(1); });
 const wsUrl = await new Promise((ok, bad) => {
   let out = "";
   chrome.stderr.on("data", d => {
@@ -152,20 +156,21 @@ async function measureRun(url) {
     const m = Object.fromEntries((await s("Performance.getMetrics")).metrics.map(x => [x.name, x.value]));
     const { processInfo } = await send("SystemInfo.getProcessInfo");
     // painting and compositing happen outside the main thread
-    m.browser = processInfo.reduce((n, x) => n + x.cpuTime, 0);
+    m.browser = new Map(processInfo.map(x => [x.id, x.cpuTime]));
     return m;
   };
   const phase = async (name, work) => {
+    if (!ONLY.test(name)) return;
     const a = await read(), t = Date.now();
     await work();
     const b = await read(), sec = (Date.now() - t) / 1000;
     out[`${name}: main-thread CPU ms/s`] = (b.TaskDuration - a.TaskDuration) * 1000 / sec;
-    out[`${name}: whole-browser CPU ms/s`] = (b.browser - a.browser) * 1000 / sec;
+    out[`${name}: whole-browser CPU ms/s`] = [...b.browser].reduce((n, [pid, cpu]) => n + cpu - (a.browser.get(pid) || 0), 0) * 1000 / sec;
     out[`${name}: layouts/s`] = (b.LayoutCount - a.LayoutCount) / sec;
     out[`${name}: style recalcs/s`] = (b.RecalcStyleCount - a.RecalcStyleCount) / sec;
   };
   const show = async selector => {
-    await evaluate(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView()`);
+    await evaluate(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({ behavior: "instant" })`);
     await sleep(1200); // let reveals finish
   };
   await sleep(2500); // entrance animations finish
@@ -182,7 +187,7 @@ async function measureRun(url) {
       k < 1 ? requestAnimationFrame(f) : done(n);
     })();
   })`); });
-  out["scrolling: frames/s"] = frames * 1000 / (Date.now() - t0);
+  if (frames) out["scrolling: frames/s"] = frames * 1000 / (Date.now() - t0);
   await show("#contact");
   await phase("idle, contact", () => sleep(1500));
   await show("#work");
@@ -203,7 +208,8 @@ try {
     servers.push([name, await serve(dir)]);
     results[name] = [];
   }
-  for (let r = 0; r < RUNS; r++) {
+  const began = Date.now();
+  for (let r = 0; r < RUNS && Date.now() - began < BUDGET; r++) {
     for (const [name, server] of r % 2 ? [...servers].reverse() : servers) {
       const url = `http://127.0.0.1:${server.address().port}/${PAGE}`;
       results[name].push(await (mode === "load" ? measureLoad : measureRun)(url));
@@ -217,7 +223,7 @@ try {
       return [n, `${f(median(v))} (${f(Math.min(...v))}-${f(Math.max(...v))})`];
     }));
   }
-  console.log(`${mode}, ${RUNS} runs each, median (min-max)`);
+  console.log(`${mode}, ${results[builds[0][0]].length} runs each, median (min-max)`);
   console.table(table);
 } finally {
   await send("Browser.close").catch(() => {});
