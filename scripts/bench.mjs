@@ -7,6 +7,10 @@
 //       not wall time, so other programs on the machine disturb it less.
 // load: paint times from a cold cache on an emulated slow phone connection.
 //
+// A build is a folder with index.html and its CSS and JS; anything missing from
+// it (photos, videos) is read from src/, so a version can be saved with
+//   git archive REF src/index.html src/styles.css src/script.js
+//
 // Builds take turns within each round and the median is reported.
 import { spawn } from "node:child_process";
 import { createReadStream, existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
@@ -43,6 +47,7 @@ const serve = dir => new Promise(done => {
   const server = createServer((req, res) => {
     let file = normalize(join(dir, decodeURIComponent(req.url.split("?")[0])));
     if (existsSync(file) && statSync(file).isDirectory()) file = join(file, "index.html");
+    if (!existsSync(file)) file = normalize(join("src", decodeURIComponent(req.url.split("?")[0])));
     if (!existsSync(file)) { res.writeHead(404); res.end(); return; }
     const head = { "Content-Type": TYPES[extname(file)] || "application/octet-stream", "Cache-Control": "max-age=600" };
     if (/\.(html|css|js|json)$/.test(file)) {

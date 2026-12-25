@@ -208,8 +208,8 @@ body.is-ready .hero__title .line > span { transform: none; }
   display: flex; align-items: center; gap: 14px;
 }
 .hero__scroll span { width: 1px; height: 46px; background: var(--line); position: relative; overflow: hidden; }
-.hero__scroll span::after { content: ""; position: absolute; left: 0; width: 1px; height: 40%; background: var(--gold); animation: drip 2s var(--ease) infinite; }
-@keyframes drip { from { top: -40%; } to { top: 100%; } }
+.hero__scroll span::after { content: ""; position: absolute; left: 0; top: 0; width: 1px; height: 40%; background: var(--gold); animation: drip 2s var(--ease) infinite; }
+@keyframes drip { from { transform: translateY(-100%); } to { transform: translateY(250%); } }
 
 /* ---------- Marquee ---------- */
 .marquee { border-block: 1px solid var(--line); padding: 26px 0; overflow: hidden; background: var(--bg-2); }
