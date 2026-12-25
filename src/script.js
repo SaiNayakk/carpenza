@@ -339,14 +339,21 @@ if (!reducedMotion) {
 /* ---------- Cursor ---------- */
 const cursor = $("#cursor");
 if (matchMedia("(hover: hover) and (pointer: fine)").matches && !reducedMotion) {
-  let x = 0, y = 0, cx = 0, cy = 0;
-  addEventListener("mousemove", e => { x = e.clientX; y = e.clientY; cursor.classList.add("is-on"); });
-  document.addEventListener("mouseleave", () => cursor.classList.remove("is-on"));
-  (function loop() {
+  let x = 0, y = 0, cx = 0, cy = 0, moving = false;
+  // Runs only until the ring catches up with the pointer, so a still mouse costs nothing
+  const follow = () => {
     cx += (x - cx) * 0.18; cy += (y - cy) * 0.18;
+    moving = Math.abs(x - cx) > 0.1 || Math.abs(y - cy) > 0.1;
+    if (!moving) { cx = x; cy = y; }
     cursor.style.transform = `translate(${cx}px, ${cy}px)`;
-    requestAnimationFrame(loop);
-  })();
+    if (moving) requestAnimationFrame(follow);
+  };
+  addEventListener("mousemove", e => {
+    x = e.clientX; y = e.clientY;
+    cursor.classList.add("is-on");
+    if (!moving) { moving = true; requestAnimationFrame(follow); }
+  }, { passive: true });
+  document.addEventListener("mouseleave", () => cursor.classList.remove("is-on"));
   document.addEventListener("mouseover", e => {
     cursor.classList.toggle("is-hover", !!e.target.closest("a, button, .card, .service, video"));
   });
