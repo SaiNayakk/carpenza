@@ -375,7 +375,7 @@ if (matchMedia("(hover: hover) and (pointer: fine)").matches && !reducedMotion) 
   const isTouch = !matchMedia("(hover: hover) and (pointer: fine)").matches;
   if (isTouch) { peek.style.display = "none"; return; }
 
-  let curImg = "";
+  let curImg = "", queued = null;
   const show = (p, x, y) => {
     const imgSrc = img(p, "s");
     if (imgSrc !== curImg) {
@@ -386,22 +386,26 @@ if (matchMedia("(hover: hover) and (pointer: fine)").matches && !reducedMotion) 
     }
     const clampedX = Math.max(110, Math.min(window.innerWidth - 110, x));
     const clampedY = Math.max(220, y);
-    peek.style.left = clampedX + "px";
-    peek.style.top  = clampedY + "px";
+    peek.style.translate = `${clampedX}px ${clampedY}px`;
     peek.classList.add("is-on");
   };
   const hide = () => { peek.classList.remove("is-on"); };
 
   const gridEl = $("#grid");
   if (gridEl) {
+    // At most one update per frame, however often the mouse reports
+    const update = () => {
+      const { target, clientX, clientY } = queued;
+      queued = null;
+      const card = target.closest(".card");
+      const p = card && lb.hidden && projects[+card.dataset.i];
+      if (p) show(p, clientX, clientY); else hide();
+    };
     gridEl.addEventListener("mousemove", e => {
-      const card = e.target.closest(".card");
-      if (!card) { hide(); return; }
-      const p = projects[+card.dataset.i];
-      if (!p) { hide(); return; }
-      show(p, e.clientX, e.clientY);
-    });
-    gridEl.addEventListener("mouseleave", hide);
+      if (!queued) requestAnimationFrame(update);
+      queued = e;
+    }, { passive: true });
+    gridEl.addEventListener("mouseleave", () => { if (queued) requestAnimationFrame(hide); else hide(); });
     gridEl.addEventListener("focusin", e => {
       const card = e.target.closest(".card");
       if (!card || !card.matches(":focus-within")) return;
