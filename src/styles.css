@@ -219,6 +219,7 @@ body.is-ready .hero__title .line > span { transform: none; }
 @keyframes marquee { to { transform: translateX(-50%); } }
 
 .is-offscreen *, .is-offscreen *::before, .is-offscreen *::after { animation-play-state: paused !important; }
+.is-offscreen .hero__slide { transition: none; } /* drop the slow zoom too */
 
 /* ---------- Intro ---------- */
 .intro { display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(40px, 7vw, 120px); align-items: center; }

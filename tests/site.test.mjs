@@ -343,3 +343,18 @@ test("SEO metadata, og:image, JSON-LD, sitemap.xml and 404.html are built into d
   assert.match(notFound, /tel:\+918722304278/, "404.html includes phone number");
   assert.doesNotMatch(notFound, /[–—]/, "404.html has an em/en dash");
 });
+
+test("nothing keeps the page busy while it sits idle", () => {
+  const css = readFileSync("src/styles.css", "utf8");
+  // endless animations may only move things on the compositor, never trigger layout
+  for (const [, name] of css.matchAll(/animation:\s*(\w+)[^;}]*\binfinite\b/g)) {
+    const frames = css.match(new RegExp(`@keyframes ${name}\\s*\\{((?:[^{}]*\\{[^{}]*\\})*)`))?.[1];
+    assert.ok(frames, `@keyframes ${name} missing`);
+    for (const [, prop] of frames.matchAll(/([\w-]+)\s*:/g)) {
+      assert.ok(["transform", "opacity"].includes(prop), `endless animation ${name} animates ${prop}`);
+    }
+  }
+  assert.match(js, /if \(moving\) requestAnimationFrame\(follow\)/, "cursor loop must stop when the ring catches up");
+  assert.match(js, /classList\.toggle\("is-offscreen", !e\.isIntersecting\)/);
+  assert.match(css, /\.is-offscreen \*[^{]*\{ animation-play-state: paused/);
+});

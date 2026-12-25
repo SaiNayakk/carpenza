@@ -1,6 +1,6 @@
 // Compares builds of the site in headless Chrome. No dependencies.
 //
-//   node scripts/bench.mjs load|run name=dir [name=dir ...]   (RUNS=n, PAGE=path, ONLY=idle)
+//   node scripts/bench.mjs load|run name=dir [name=dir ...]   (RUNS=n, PAGE=path, ONLY=idle, SETTLE=ms)
 //
 // run:  main-thread CPU, layouts and style recalcs while the page sits idle,
 //       scrolls, and has the mouse moving over the gallery. CPU is thread time,
@@ -177,7 +177,7 @@ async function measureRun(url) {
     await evaluate(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({ behavior: "instant" })`);
     await sleep(1200); // let reveals finish
   };
-  await sleep(2500); // entrance animations finish
+  await sleep(Number(process.env.SETTLE || 2500)); // entrance animations finish
   await phase("idle, top", () => sleep(2000));
   await phase("scrolling", () => evaluate(`new Promise(done => {
     document.documentElement.style.scrollBehavior = "auto";

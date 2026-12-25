@@ -151,8 +151,10 @@ dots.forEach((d, i) => {
 /* ---------- Pause what nobody can see ---------- */
 // Endless animations keep the browser producing frames even when scrolled away
 const pauseIo = new IntersectionObserver(entries => entries.forEach(e => {
+  const returning = e.isIntersecting && e.target.classList.contains("is-offscreen");
   e.target.classList.toggle("is-offscreen", !e.isIntersecting);
   if (!e.target.matches(".hero")) return;
+  if (returning) show(current); // restart the progress bar along with its timer
   if (e.isIntersecting) play();
   else clearInterval(timer);
 }));
