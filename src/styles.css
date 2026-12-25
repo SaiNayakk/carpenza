@@ -342,7 +342,7 @@ body.is-ready .hero__title .line > span { transform: none; }
 
 /* ---------- Cursor-following image preview (Noir project cards) ---------- */
 .proj-peek {
-  position: fixed; left: 0; top: 0; z-index: 160; width: 200px; pointer-events: none;
+  position: fixed; z-index: 160; width: 200px; pointer-events: none;
   opacity: 0; transform: translate(-50%, calc(-100% - 16px)) scale(.96);
   transition: opacity .2s var(--ease), transform .2s var(--ease);
 }
