@@ -208,8 +208,8 @@ body.is-ready .hero__title .line > span { transform: none; }
   display: flex; align-items: center; gap: 14px;
 }
 .hero__scroll span { width: 1px; height: 46px; background: var(--line); position: relative; overflow: hidden; }
-.hero__scroll span::after { content: ""; position: absolute; left: 0; width: 1px; height: 40%; background: var(--gold); animation: drip 2s var(--ease) infinite; }
-@keyframes drip { from { top: -40%; } to { top: 100%; } }
+.hero__scroll span::after { content: ""; position: absolute; left: 0; top: 0; width: 1px; height: 40%; background: var(--gold); animation: drip 2s var(--ease) infinite; }
+@keyframes drip { from { transform: translateY(-100%); } to { transform: translateY(250%); } }
 
 /* ---------- Marquee ---------- */
 .marquee { border-block: 1px solid var(--line); padding: 26px 0; overflow: hidden; background: var(--bg-2); }
@@ -217,6 +217,9 @@ body.is-ready .hero__title .line > span { transform: none; }
 .marquee span { font: 300 clamp(26px, 3.4vw, 44px)/1 var(--serif); font-style: italic; color: var(--ink); white-space: nowrap; }
 .marquee i { color: var(--gold); font-style: normal; font-size: 14px; }
 @keyframes marquee { to { transform: translateX(-50%); } }
+
+.is-offscreen *, .is-offscreen *::before, .is-offscreen *::after { animation-play-state: paused !important; }
+.is-offscreen .hero__slide { transition: none; } /* drop the slow zoom too */
 
 /* ---------- Intro ---------- */
 .intro { display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(40px, 7vw, 120px); align-items: center; }
@@ -416,7 +419,7 @@ body.is-ready .hero__title .line > span { transform: none; }
   transition: transform .4s var(--ease);
 }
 .wa:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 3px; box-shadow: 0 0 0 5px var(--bg), 0 10px 30px rgba(0,0,0,.5); }
-.wa::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--gold); animation: ping 2.4s var(--ease) infinite; }
+.wa::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--gold); animation: ping 2.4s var(--ease) 3 both; }
 @media (hover: hover) and (pointer: fine) {
   .wa:hover { transform: scale(1.08); }
 }

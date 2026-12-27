@@ -11,6 +11,7 @@ Plain HTML, CSS and JavaScript in `src/`. No npm dependencies.
 npm run lint    # script parses, every file the page points at exists, no stray hosts
 npm test        # build output, contact links, gallery filters, videos
 npm run build   # src/ → dist/ with content-hashed CSS and JS
+node scripts/bench.mjs run old=DIR new=DIR # CPU and layout cost of two builds in Chrome
 python serve.py # serves dist/ on 127.0.0.1:5180 (PORT=... to change)
 ```
 
