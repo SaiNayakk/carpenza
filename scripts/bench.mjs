@@ -128,6 +128,8 @@ async function visit(url) {
     await s("Network.enable");
     await s("Network.emulateNetworkConditions", { offline: false, latency: 150, downloadThroughput: 1.6e6 / 8, uploadThroughput: 750e3 / 8 });
   }
+  await s("Page.bringToFront");
+  await s("Emulation.setFocusEmulationEnabled", { enabled: true });
   await s("Page.navigate", { url });
   return { s, evaluate, close };
 }
@@ -159,14 +161,21 @@ async function measureRun(url) {
     m.browser = new Map(processInfo.map(x => [x.id, x.cpuTime]));
     return m;
   };
-  // work() returns how many frames or moves it made: a busy machine changes how
-  // many fit in a second, so moving phases are reported per step, idle per second
+  // work() returns how many frames it drew: a busy machine changes how
+  // many fit in a second, so moving phases are reported per frame, idle per second
   const phase = async (name, work) => {
     if (!ONLY.test(name)) return;
+    // a page Chrome has stopped drawing would look wonderfully idle
+    const drawing = await evaluate(`new Promise(r => {
+      setTimeout(() => r(false), 2000);
+      let n = 0;
+      (function f() { ++n > 5 ? r(document.visibilityState === "visible") : requestAnimationFrame(f); })();
+    })`);
+    if (!drawing) throw new Error("page is not drawing");
     const a = await read(), t = Date.now();
     const steps = await work();
     const b = await read(), n = steps || (Date.now() - t) / 1000;
-    const per = steps ? "step" : "s";
+    const per = steps ? "frame" : "s";
     const browser = [...b.browser].reduce((sum, [pid, cpu]) => sum + cpu - (a.browser.get(pid) || 0), 0);
     out[`${name}: main-thread CPU ms/${per}`] = (b.TaskDuration - a.TaskDuration) * 1000 / n;
     out[`${name}: whole-browser CPU ms/${per}`] = browser * 1000 / n;
@@ -194,11 +203,12 @@ async function measureRun(url) {
   await phase("idle, contact", () => sleep(1500));
   await show("#work");
   await phase("mouse, gallery", async () => {
-    const moves = 60;
-    for (let i = 0; i < moves; i++) {
-      await s("Input.dispatchMouseEvent", { type: "mouseMoved", x: 200 + i * 16, y: 500 + Math.sin(i / 6) * 150 });
+    await evaluate(`__b.n = 0; (function f() { __b.n++; __b.raf = requestAnimationFrame(f); })()`);
+    for (let i = 0; i < 90; i++) {
+      s("Input.dispatchMouseEvent", { type: "mouseMoved", x: 200 + i * 11, y: 500 + Math.sin(i / 9) * 150 }).catch(() => {});
+      await sleep(16);
     }
-    return moves;
+    return evaluate(`cancelAnimationFrame(__b.raf); __b.n`);
   });
   await close();
   return out;
@@ -215,18 +225,22 @@ try {
   for (let r = 0; r < RUNS && Date.now() - began < BUDGET; r++) {
     for (const [name, server] of r % 2 ? [...servers].reverse() : servers) {
       const url = `http://127.0.0.1:${server.address().port}/${PAGE}`;
-      results[name].push(await (mode === "load" ? measureLoad : measureRun)(url));
+      try {
+        results[name].push(await (mode === "load" ? measureLoad : measureRun)(url));
+      } catch (e) {
+        console.log(`dropped a run of ${name}: ${e.message}`);
+      }
     }
   }
   const table = {};
   const f = x => x < 10 ? x.toFixed(2) : x.toFixed(0);
-  for (const key of Object.keys(results[builds[0][0]][0])) {
+  for (const key of Object.keys(results[builds[0][0]][0] || {})) {
     table[key] = Object.fromEntries(builds.map(([n]) => {
       const v = results[n].map(r => r[key]);
       return [n, `${f(median(v))} (${f(Math.min(...v))}-${f(Math.max(...v))})`];
     }));
   }
-  console.log(`${mode}, ${results[builds[0][0]].length} runs each, median (min-max)`);
+  console.log(`${mode}, runs: ${builds.map(([n]) => `${n} ${results[n].length}`).join(", ")}, median (min-max)`);
   console.table(table);
 } finally {
   await send("Browser.close").catch(() => {});
