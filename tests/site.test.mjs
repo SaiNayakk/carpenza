@@ -28,7 +28,7 @@ test("every phone and WhatsApp link uses a business number", () => {
 });
 
 test("no trace of the old brand or stock photos", () => {
-  assert.doesNotMatch(html + js, /hash\s*interior|unsplash|gmail/i);
+  assert.doesNotMatch(html + js, /hash\s*interior|unsplash|(?<!\bcarpenzainteriors@)gmail/i);
 });
 
 test("every gallery category has a filter button and every filter shows something", () => {
@@ -320,7 +320,9 @@ test("SEO metadata, og:image, JSON-LD, sitemap.xml and 404.html are built into d
   assert.equal(ld["@type"], "HomeAndConstructionBusiness");
   assert.equal(ld.name, "Carpenza Interiors");
   assert.equal(ld.url, origin);
-  assert.deepEqual(ld.telephone, ["+91 87223 04278", "+91 87229 32746"]);
+  assert.deepEqual(ld.telephone, ["+91 87229 32746", "+91 87223 04278"]);
+  assert.equal(ld.email, "carpenzainteriors@gmail.com");
+  assert.match(html, /href="mailto:carpenzainteriors@gmail\.com"/, "email link");
   assert.equal(ld.areaServed, undefined, "areaServed should not be invented");
   for (const field of ["logo", "image"]) {
     assert.ok(ld[field] && ld[field].startsWith(origin), `JSON-LD ${field} under origin`);

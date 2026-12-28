@@ -373,6 +373,7 @@ body.is-ready .hero__title .line > span { transform: none; }
 .contact__list li { display: grid; grid-template-columns: 150px 1fr; gap: 16px; padding: 20px 0; border-top: 1px solid var(--line); align-items: baseline; }
 .contact__list span { font: 500 10px/1 var(--sans); letter-spacing: .3em; text-transform: uppercase; color: var(--gold); }
 .contact__list a { font: 400 clamp(15px, 1.6vw, 18px)/1.4 var(--sans); letter-spacing: .02em; word-break: break-word; overflow-wrap: anywhere; transition: color .3s; }
+.contact__phones { white-space: nowrap; }
 .contact__list a:hover { color: var(--gold-2); }
 
 .form { background: var(--bg-2); border: 1px solid var(--line); padding: clamp(28px, 4vw, 52px); display: grid; gap: 30px; }
