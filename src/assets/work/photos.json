@@ -2,7 +2,7 @@
  {
   "slug": "curved-black-kitchen",
   "cat": "kitchen",
-  "title": "Curved black gloss kitchen",
+  "title": "Curved black tinted gloss kitchen with pendant lights",
   "w": 960,
   "h": 1280
  },
@@ -16,7 +16,7 @@
  {
   "slug": "champagne-marble-kitchen",
   "cat": "kitchen",
-  "title": "Champagne kitchen, lit counters",
+  "title": "Champagne Acrylic kitchen, lit counters",
   "w": 720,
   "h": 1280
  },
@@ -30,7 +30,7 @@
  {
   "slug": "grey-track-light-kitchen",
   "cat": "kitchen",
-  "title": "Grey kitchen with track lights",
+  "title": "Acrylic Matte Grey kitchen with track lights",
   "w": 960,
   "h": 1280
  },
@@ -51,7 +51,14 @@
  {
   "slug": "island-kitchen",
   "cat": "kitchen",
-  "title": "Kitchen island with cove light",
+  "title": "PU or Duco Kitchen island with cove light",
+  "w": 1280,
+  "h": 960
+ },
+ {
+  "slug": "crockery-bar",
+  "cat": "kitchen",
+  "title": "Crockery unit and breakfast bar",
   "w": 1280,
   "h": 960
  },
@@ -79,14 +86,7 @@
  {
   "slug": "terracotta-kitchen",
   "cat": "kitchen",
-  "title": "Terracotta tile kitchen",
-  "w": 1280,
-  "h": 960
- },
- {
-  "slug": "crockery-bar",
-  "cat": "kitchen",
-  "title": "Crockery unit and breakfast bar",
+  "title": "Kitchen with Dado Tile",
   "w": 1280,
   "h": 960
  },
