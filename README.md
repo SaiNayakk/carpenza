@@ -22,7 +22,7 @@ them from `../architect-portfolio/media-inbox` (or `MEDIA_IN`) and writes:
 
 - `src/assets/work/<slug>-s.webp` and `-l.webp`, plus `photos.json`, which drives the gallery
 - `src/assets/video/*.mp4` (silent, 540 px wide) with a poster frame
-- `src/assets/mark.webp`, `lockup.webp`, `icon.png` and `icon-32.png`, cut from the banner
+- `src/assets/mark.webp`, `lockup.webp`, `icon.png` and `icon-32.png`, rendered from the logo PDF
 
 `scripts/og.py` (needs Pillow) generates the 1200x630 share image `src/assets/og.jpg` from `src/assets/work/dark-marble-wardrobe-l.webp` and `src/assets/lockup.webp`.
 
