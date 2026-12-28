@@ -237,9 +237,15 @@ test("loader dismisses at DOMContentLoaded or short cap <= 1.2s and skips for re
 test("Google Fonts links use display=swap and trim unused weights", () => {
   const atelier = readFileSync("dist/designs/atelier/index.html", "utf8");
   const monolith = readFileSync("dist/designs/monolith/index.html", "utf8");
-  assert.match(html, /Cormorant\+Garamond:ital,wght@0,300;0,400;1,300&family=Montserrat:wght@300;400;500&display=swap/);
-  assert.match(atelier, /Instrument\+Serif:ital@0;1&family=Inter:wght@300;500&display=swap/);
-  assert.match(monolith, /Archivo:wght@400;700&family=Barlow\+Condensed:wght@600;700;800&family=IBM\+Plex\+Mono:wght@400;500&display=swap/);
+  assert.match(html, /family=Carlito[^"]*&family=Cinzel[^"]*&family=Poppins[^"]*&display=swap/);
+  const css = readFileSync("src/styles.css", "utf8");
+  assert.match(css, /--sans: Calibri, Carlito,/, "Calibri with its web-safe twin");
+  assert.match(css, /\.nav__name \{[^}]*var\(--brand\)/, "Carpenza in Cinzel");
+  assert.match(css, /\.nav__name em \{[^}]*var\(--brand-2\)/, "Interiors in Poppins");
+  for (const doc of [atelier, monolith]) {
+    assert.match(doc, /family=Carlito[^"]*&family=Cinzel[^"]*&display=swap/);
+    assert.match(doc, /--brand: Cinzel,[^;]*; --sans: Calibri, Carlito,/);
+  }
 });
 
 test("skip link, mobile menu aria-expanded, landmarks, and reduced motion across designs", () => {
