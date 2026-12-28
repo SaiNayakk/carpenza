@@ -146,10 +146,11 @@
   .contact { background: var(--ink); color: var(--bg); padding: clamp(56px, 8vw, 110px) var(--pad) 40px; }
   .contact :is(a, button):focus-visible, .foot :is(a, button):focus-visible { outline-color: var(--bg); }
   .contact .sec__head h2 { color: var(--bg); }
-  .contact a.big { display: grid; grid-template-columns: 3fr 9fr; gap: var(--gap); align-items: baseline; padding: 16px 0; border-top: 1px solid #3a3936; transition: color .2s; }
-  .contact a.big span { overflow-wrap: anywhere; }
-  .contact a.big strong { font: 800 clamp(40px, 8vw, 132px)/.9 var(--cond); letter-spacing: -.01em; }
-  @media (hover: hover) and (pointer: fine) { .contact a.big:hover { color: var(--accent-light); } }
+  .contact .big { display: grid; grid-template-columns: 3fr 9fr; gap: var(--gap); align-items: baseline; padding: 16px 0; border-top: 1px solid #3a3936; transition: color .2s; }
+  .contact .big span { overflow-wrap: anywhere; }
+  .contact .big strong { font: 800 clamp(40px, 8vw, 132px)/.9 var(--cond); letter-spacing: -.01em; }
+  .contact .big--long strong { font-size: clamp(22px, 5vw, 80px); line-height: 1.05; white-space: nowrap; }
+  @media (hover: hover) and (pointer: fine) { .contact a:hover { color: var(--accent-light); } }
   .foot-wrap { background: var(--ink); padding: 0 var(--pad); }
   .foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: 40px 0; border-top: 1px solid #3a3936; color: #9a978f; }
   .foot img { height: 48px; width: auto; }
@@ -184,7 +185,7 @@
     .films figure { scroll-snap-align: start; }
     .proc { grid-template-columns: 1fr 1fr; }
     .strip { grid-auto-columns: 75%; }
-    .contact a.big { grid-template-columns: 1fr; gap: 4px; }
+    .contact .big { grid-template-columns: 1fr; gap: 4px; }
   }
   @media (max-width: 560px) {
     .hero__imgs { grid-template-columns: 1fr 1fr; }
@@ -315,9 +316,9 @@
 
 <section class="contact" id="contact">
   <div class="sec__head"><span class="mono">(06) Contact</span><h2>Start a project</h2></div>
-  <a class="big" href="tel:+918722304278"><span class="mono">Call</span><strong>87223 04278</strong></a>
-  <a class="big" href="tel:+918722932746"><span class="mono">Call</span><strong>87229 32746</strong></a>
+  <div class="big big--long"><span class="mono">Call</span><strong><a href="tel:+918722932746">87229 32746</a> / <a href="tel:+918722304278">87223 04278</a></strong></div>
   <a class="big" href="https://wa.me/918722304278?text=Hi%20Carpenza%20Interiors%2C%20I%27d%20like%20a%20quote." target="_blank" rel="noopener"><span class="mono">Message</span><strong>WhatsApp</strong></a>
+  <a class="big big--long" href="mailto:carpenzainteriors@gmail.com"><span class="mono">Email</span><strong>carpenzainteriors@gmail.com</strong></a>
 </section>
 </main>
 

@@ -168,11 +168,11 @@
   .contact .label { color: #a59c8f; }
   .contact h2 { font: 400 clamp(44px, 8vw, 128px)/.95 var(--serif); margin: 18px 0 clamp(36px, 5vw, 64px); letter-spacing: -.02em; }
   .contact h2 em { color: #c9a96e; }
-  .phones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; border-top: 1px solid #3a352f; }
-  .phones a { display: block; padding-top: 18px; min-width: 0; }
-  .phones strong { display: block; font: 400 clamp(26px, 3vw, 40px)/1.1 var(--serif); }
+  .phones { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px 48px; border-top: 1px solid #3a352f; }
+  .phones > * { display: block; padding-top: 18px; min-width: 0; }
+  .phones strong { display: block; white-space: nowrap; font: 400 clamp(26px, 3vw, 40px)/1.1 var(--serif); }
   .phones span { font-size: 13px; color: #a59c8f; overflow-wrap: anywhere; }
-  @media (hover: hover) and (pointer: fine) { .phones a:hover strong { color: #c9a96e; } }
+  @media (hover: hover) and (pointer: fine) { .phones a:hover, .phones a:hover strong { color: #c9a96e; } }
   footer { background: var(--ink); color: #a59c8f; padding: 0 var(--pad) 40px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 13px; }
   footer img { height: 54px; width: auto; }
   .foot__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; }
@@ -204,7 +204,7 @@
     .svc { grid-template-columns: 1fr; }
     .films { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 70%; overflow-x: auto; scroll-snap-type: x mandatory; }
     .films figure { scroll-snap-align: start; }
-    .steps, .phones { grid-template-columns: 1fr 1fr; }
+    .steps { grid-template-columns: 1fr 1fr; }
     .hero__img { height: 62vh; }
   }
   @media (max-width: 560px) {
@@ -214,7 +214,7 @@
     .card { margin-bottom: 18px; }
     .card figcaption { display: block; font-size: 12px; }
     .card figcaption span { display: none; }
-    .steps, .phones { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
@@ -360,9 +360,9 @@
     <p class="label">Contact</p>
     <h2>Let's talk about<br><em>your space.</em></h2>
     <div class="phones">
-      <a href="tel:+918722304278"><strong>87223 04278</strong><span>Call</span></a>
-      <a href="tel:+918722932746"><strong>87229 32746</strong><span>Call</span></a>
+      <div><strong><a href="tel:+918722932746">87229 32746</a> / <a href="tel:+918722304278">87223 04278</a></strong><span>Call</span></div>
       <a href="https://wa.me/918722304278?text=Hi%20Carpenza%20Interiors%2C%20I%27d%20like%20a%20quote." target="_blank" rel="noopener"><strong>WhatsApp</strong><span>Send photos of your space</span></a>
+      <a href="mailto:carpenzainteriors@gmail.com"><strong>carpenzainteriors@gmail.com</strong><span>Email</span></a>
     </div>
   </section>
 </main>
