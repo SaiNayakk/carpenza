@@ -19,12 +19,12 @@ try {
 
 for (const [name, doc] of [["index.html", html], ["404.html", notFound]]) {
   for (const [, ref] of [...doc.matchAll(/(?:src|href|poster|data-src|data-img)="([^"#:]+)"|url\('([^']+)'\)/g)].map(m => [m[0], m[1] || m[2]])) {
-    if (ref === "./" || ref === "/carpenza/") continue; // home link and the 404 page's <base>
+    if (ref === "./" || ref === "/") continue; // home link and the 404 page's <base>
     if (!existsSync(join("src", ref))) problems.push(`${name}: missing file: ${ref}`);
   }
 }
 
-const SITE_ORIGIN = "https://sainayakk.github.io/carpenza/";
+const SITE_ORIGIN = "https://carpenza.in/";
 const checkSiteUrl = (label, url) => {
   if (!url) {
     problems.push(`index.html: missing ${label}`);
@@ -72,7 +72,7 @@ for (const [name, text] of [["index.html", html], ["404.html", notFound], ["styl
   });
 }
 
-const allowed = ["fonts.googleapis.com", "fonts.gstatic.com", "wa.me", "www.w3.org", "sainayakk.github.io", "schema.org"];
+const allowed = ["fonts.googleapis.com", "fonts.gstatic.com", "wa.me", "www.w3.org", "carpenza.in", "schema.org"];
 
 // every photo the gallery lists has both sizes
 const photos = JSON.parse(readFileSync("src/assets/work/photos.json", "utf8"));

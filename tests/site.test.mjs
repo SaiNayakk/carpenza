@@ -302,7 +302,7 @@ test("quote form has programmatic labels, required cues, aria-describedby errors
 });
 
 test("SEO metadata, og:image, JSON-LD, sitemap.xml and 404.html are built into dist", () => {
-  const origin = "https://sainayakk.github.io/carpenza/";
+  const origin = "https://carpenza.in/";
   assert.match(html, new RegExp(`<link rel="canonical" href="${origin}">`));
   assert.match(html, /<meta property="og:type" content="website">/);
   assert.match(html, new RegExp(`<meta property="og:url" content="${origin}">`));
@@ -347,7 +347,7 @@ test("SEO metadata, og:image, JSON-LD, sitemap.xml and 404.html are built into d
   assert.ok(cssRef && existsSync("dist/" + cssRef), "404.html hashed stylesheet exists in dist");
   assert.match(notFound, /href="\.\/"/, "404.html links back home");
   // Pages serves 404.html at the missing URL, so relative links need a fixed base
-  assert.match(notFound, /<base href="\/carpenza\/">/, "404.html pins relative links to the site root");
+  assert.match(notFound, /<base href="\/">/, "404.html pins relative links to the site root");
   assert.match(notFound, /tel:\+918722304278/, "404.html includes phone number");
   assert.doesNotMatch(notFound, /[–—]/, "404.html has an em/en dash");
 });
