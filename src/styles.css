@@ -225,7 +225,8 @@ body.is-ready .hero__title .line > span { transform: none; }
 /* ---------- Intro ---------- */
 .intro { display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(40px, 7vw, 120px); align-items: center; }
 .intro__media { position: relative; }
-.intro__media img { width: 100%; aspect-ratio: 4/5; object-fit: cover; filter: saturate(.85) contrast(1.05); }
+.intro__pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.intro__media img { width: 100%; height: auto; aspect-ratio: 3/5; object-fit: cover; filter: saturate(.85) contrast(1.05); }
 .intro__media::before { content: ""; position: absolute; inset: -18px 18px 18px -18px; border: 1px solid var(--line); z-index: -1; }
 .intro__badge {
   position: absolute; right: -28px; bottom: 40px;
